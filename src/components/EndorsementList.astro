@@ -29,12 +29,12 @@ function monthYear(iso: string) {
   data-profile-id={profileId} data-owner-id={ownerId ?? ''} data-name={name}>
 
   <div class="flex items-center justify-between gap-4 mb-6">
-    <p class="eyebrow">// endorsements · <span id="endorsement-count">{visible.length}</span></p>
+    <p class="eyebrow">endorsements · <span id="endorsement-count">{visible.length}</span></p>
     <span class="font-mono text-[0.68rem] text-fog hidden sm:inline">from people in the community</span>
   </div>
 
   <!-- Owner tip while empty -->
-  <div id="endorse-owner-tip" class="hidden rounded-2xl border border-dashed border-line p-5 text-[0.92rem] text-fog leading-relaxed">
+  <div id="endorse-owner-tip" class="hidden rounded border border-dashed border-line p-5 text-[0.92rem] text-fog leading-relaxed">
     <p class="text-snow font-medium mb-1">🌱 No endorsements yet</p>
     Built something with someone here, or helped each other out? Send them this page's link —
     they can vouch for you right here. It's the first reference on your résumé.
@@ -45,12 +45,12 @@ function monthYear(iso: string) {
       const mentorName = profileName(e.mentor!);
       const mentorHeadline = profileHeadline(e.mentor!);
       return (
-        <li class="endorsement rounded-2xl border border-line bg-raised/40 p-4 sm:p-5"
+        <li class="endorsement rounded border border-line bg-raised/40 p-4 sm:p-5"
             data-id={e.id} data-mentor-user-id={e.mentor_user_id}
             data-strengths={JSON.stringify(e.strengths)} data-message={e.message ?? ''}>
           <div class="flex items-start gap-3">
-            <a href={`/profile/${profileSlug(e.mentor!)}/`} class="avatar-ring w-10 h-10 !rounded-xl shrink-0" aria-hidden="true" tabindex="-1">
-              <span class="avatar-inner !rounded-[calc(0.75rem-2px)] text-[0.72rem]">
+            <a href={`/profile/${profileSlug(e.mentor!)}/`} class="avatar-ring w-10 h-10 shrink-0" aria-hidden="true" tabindex="-1">
+              <span class="avatar-inner text-[0.72rem]">
                 {e.mentor!.image_url
                   ? <img src={e.mentor!.image_url} alt="" loading="lazy" class="w-full h-full object-cover" />
                   : initials(mentorName)}
@@ -84,7 +84,7 @@ function monthYear(iso: string) {
   </ul>
 
   <!-- Endorse form — shown to members viewing someone else's profile -->
-  <form id="endorse-form" class="hidden mt-6 rounded-2xl border border-acid/30 bg-acid/5 p-5 sm:p-6" novalidate>
+  <form id="endorse-form" class="hidden mt-6 rounded border border-acid/30 bg-acid/5 p-5 sm:p-6" novalidate>
     <p class="font-semibold text-[1.05rem]">🤝 <span id="endorse-heading">Endorse {name}</span></p>
     <p class="text-fog text-[0.9rem] mt-1 leading-relaxed">
       Worked with {name} or seen their projects up close? Vouch for them — a few kind words help someone get hired.
@@ -113,7 +113,7 @@ function monthYear(iso: string) {
     </div>
   </form>
 
-  <p id="endorse-thanks" class="hidden mt-6 rounded-2xl border border-acid/30 bg-acid/5 p-5 text-[0.95rem]">
+  <p id="endorse-thanks" class="hidden mt-6 rounded border border-acid/30 bg-acid/5 p-5 text-[0.95rem]">
     🎉 Thanks for vouching for {name}! That means a lot to someone starting out.
   </p>
 </section>

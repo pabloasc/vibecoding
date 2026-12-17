@@ -15,7 +15,7 @@ const where = locations.length > 2 ? `${locations[0]}, ${locations[1]} +${locati
 ---
 
 <article class="card card-hover fade-in group relative flex gap-4 p-5 sm:p-6" style={`animation-delay:${Math.min(index, 12) * 40}ms`}>
-  <div class="w-14 h-14 shrink-0 rounded-xl border border-line bg-raised overflow-hidden flex items-center justify-center font-mono font-bold text-[1.1rem]">
+  <div class="w-14 h-14 shrink-0 rounded border border-line bg-raised overflow-hidden flex items-center justify-center font-mono font-bold text-[1.1rem]">
     {job.image_url
       ? <img src={job.image_url} alt="" loading="lazy" width="56" height="56" class="w-full h-full object-contain p-1.5" />
       : job.name.trim()[0]?.toUpperCase()}
@@ -42,5 +42,5 @@ const where = locations.length > 2 ? `${locations[0]}, ${locations[1]} +${locati
     <p class="font-mono text-[0.66rem] text-[#5A5A6E] mt-3">Posted {formatDate(job.created_at)}</p>
   </div>
 
-  <a href={`/jobs/${jobPostSlug(job)}/`} class="absolute inset-0 z-0 rounded-[1.25rem]" aria-label={`${job.title} at ${job.name}`}></a>
+  <a href={`/jobs/${jobPostSlug(job)}/`} class="absolute inset-0 z-0 rounded" aria-label={`${job.title} at ${job.name}`}></a>
 </article>

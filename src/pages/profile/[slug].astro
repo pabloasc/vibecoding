@@ -122,8 +122,8 @@ const schemaProfilePage = {
 
       <!-- Profile header -->
       <section class="fade-in flex flex-col sm:flex-row gap-6 sm:gap-8 sm:items-center">
-        <div class="avatar-ring w-24 h-24 sm:w-32 sm:h-32 !rounded-[1.6rem] shrink-0">
-          <div id="avatar" class="avatar-inner !rounded-[calc(1.6rem-2px)] text-[2rem] sm:text-[2.5rem]" data-initials={initials(name)}>
+        <div class="avatar-ring w-24 h-24 sm:w-32 sm:h-32 shrink-0">
+          <div id="avatar" class="avatar-inner text-[2rem] sm:text-[2.5rem]" data-initials={initials(name)}>
             {profile.image_url
               ? <img src={profile.image_url} alt={name} class="w-full h-full object-cover" />
               : initials(name)}
@@ -131,7 +131,7 @@ const schemaProfilePage = {
         </div>
 
         <div class="min-w-0">
-          <span class="eyebrow">// builder profile</span>
+          <span class="eyebrow">builder profile</span>
           <h1 class="font-bold tracking-[-0.03em] leading-[1.05] text-[clamp(2.2rem,5.5vw,3.6rem)] mt-2">{name}</h1>
           {headline && <p class="text-[1.15rem] sm:text-[1.35rem] text-fog leading-snug mt-2">{headline}</p>}
           <div class="flex flex-wrap gap-2 mt-4">
@@ -152,7 +152,7 @@ const schemaProfilePage = {
         <div class="space-y-6 min-w-0">
         <!-- About -->
         <article class="card p-6 sm:p-9">
-          <p class="eyebrow mb-5">// about {name.toLowerCase()}</p>
+          <p class="eyebrow mb-5">about {name.toLowerCase()}</p>
           <p class="text-[1rem] sm:text-[1.05rem] leading-[1.8] text-snow/85 whitespace-pre-wrap break-words">{profile.description}</p>
 
           <div class="flex flex-wrap items-center gap-3 mt-10 pt-6 border-t border-line">
@@ -194,7 +194,7 @@ const schemaProfilePage = {
             </div>
           </dl>
 
-          <a href="/submit" class="block rounded-2xl border border-dashed border-line hover:border-acid/50 p-5 text-center transition-colors">
+          <a href="/submit" class="block rounded border border-dashed border-line hover:border-acid/50 p-5 text-center transition-colors">
             <p class="text-[0.9rem] text-fog">AI developer or vibecoder?</p>
             <p class="font-semibold mt-1">Drop your profile too <span class="text-acid">→</span></p>
           </a>

@@ -22,8 +22,12 @@ export function isSocialProvider(value: string | null | undefined): value is Soc
   return !!value && value in SOCIAL_PROVIDERS;
 }
 
-/** The current page (keeping ?next=…), optionally with extra query params, for the OAuth redirect */
-function returnUrl(extra: Record<string, string> = {}) {
+/**
+ * The current page (keeping ?next=…), optionally with extra query params — where Supabase sends
+ * people back after OAuth or after clicking the email confirmation link. Must be allowed in
+ * Supabase → Authentication → URL Configuration → Redirect URLs.
+ */
+export function returnUrl(extra: Record<string, string> = {}) {
   const url = new URL(window.location.href);
   url.hash = '';
   for (const [k, v] of Object.entries(extra)) url.searchParams.set(k, v);

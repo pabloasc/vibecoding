@@ -6,9 +6,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ProfileCard from '../components/ProfileCard.astro';
 import JobPostCard from '../components/JobPostCard.astro';
-import { fetchActiveJobs } from '../lib/jobPost';
+import { fetchActiveJobs, jobPostSlug, jobType } from '../lib/jobPost';
 import { profileSlug } from '../lib/slug';
-import { type Profile, profileName, fetchProfileList } from '../lib/profile';
+import { type Profile, profileName, profileHeadline, initials, fetchProfileList } from '../lib/profile';
 
 const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
@@ -48,6 +48,13 @@ const schemaItemList = {
 };
 
 const latestJobs = await fetchActiveJobs(SUPABASE_URL, SUPABASE_KEY, { limit: 4 });
+
+// Hero rail — the same "New builders / Job posts" lists vibecoders.co features
+const heroBuilders = ssrProfiles.slice(0, 4);
+const heroJobs = latestJobs.slice(0, 2);
+const now = new Date();
+const todayIso = now.toISOString().slice(0, 10);
+const todayLabel = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 // FAQ — real answers to what people search for; also published as FAQPage structured data
 const FAQ = [
@@ -106,69 +113,88 @@ const TOOLS = ['Cursor', 'Claude Code', 'Lovable', 'v0', 'Bolt', 'Replit', 'Wind
   <main class="w-full">
 
     <!-- ═══════════ HERO ═══════════════════════════════════════ -->
-    <section class="relative overflow-hidden">
-      <div class="absolute inset-0 grid-bg"></div>
-      <div class="orb w-[520px] h-[520px] bg-violet -top-56 -left-40"></div>
-      <div class="orb w-[420px] h-[420px] bg-acid !opacity-20 top-10 -right-40"></div>
-      <div class="orb w-[300px] h-[300px] bg-pink !opacity-25 bottom-0 left-1/3"></div>
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-10 sm:pt-14 pb-16 sm:pb-20">
+      <p class="rule-label">
+        <span>AI developer &amp; vibe coding jobs</span>
+        <time datetime={todayIso} class="text-fog font-medium tracking-[0.06em]">{todayLabel}</time>
+      </p>
 
-      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-16 sm:pt-24 pb-20 sm:pb-28 grid lg:grid-cols-[1.3fr_1fr] gap-12 items-center">
+      <div class="grid lg:grid-cols-[1fr_20rem] gap-10 lg:gap-14 pt-8 sm:pt-10">
 
+        <!-- Lead -->
         <div class="fade-in">
-          <p class="eyebrow">AI developer &amp; vibe coding jobs</p>
-          <h1 class="font-sans font-bold tracking-[-0.035em] leading-[0.98] text-[clamp(2.4rem,6.5vw,4.1rem)] mt-4">
-            <span class="lg:whitespace-nowrap">From side projects</span><br />
-            to your <span class="gradient-text">first<br />real job.</span>
+          <h1 class="text-[clamp(2.6rem,6.6vw,4.6rem)] leading-[1.02] text-balance">
+            Where AI developers and vibecoders <span class="text-acid">get hired.</span>
           </h1>
 
-          <p class="text-[1.08rem] sm:text-[1.15rem] text-fog leading-relaxed mt-6 max-w-[34rem]">
-            Find <strong class="text-snow font-semibold">AI developer and vibe coding jobs</strong>, freelance work and internships.
-            Join a free <strong class="text-snow font-semibold">community of AI developers and vibecoders</strong> who share what they've shipped and help each other get hired.
+          <p class="text-[1.1rem] sm:text-[1.2rem] text-fog leading-relaxed mt-6 max-w-[36rem]">
+            Show what you've shipped, connect with other builders and find
+            <strong class="text-snow font-semibold">AI developer and vibe coding jobs</strong>, freelance work and internships.
+            Free for builders and for teams that hire.
           </p>
 
-          <div class="flex flex-wrap items-center gap-3 mt-9">
-            <a href="/submit" class="btn-primary">Join the community <span aria-hidden="true">→</span></a>
+          <div class="flex flex-wrap items-center gap-3 mt-8">
+            <a href="/submit" class="btn-primary">Create your free profile <span aria-hidden="true">→</span></a>
             <a href="/jobs/" class="btn-ghost">Browse jobs</a>
+            <a href="/post-job" class="text-[0.92rem] font-semibold text-acid hover:underline underline-offset-4 px-2 py-2">Hiring? Post a job — free</a>
           </div>
 
-          <ul data-nosnippet class="flex flex-wrap gap-x-5 gap-y-2 mt-7 font-mono text-[0.72rem] text-fog">
-            <li><span class="text-acid">✓</span> Free forever</li>
-            <li><span class="text-acid">✓</span> No CV needed</li>
-            <li><span class="text-acid">✓</span> Real people helping each other</li>
-          </ul>
+          <!-- Featured on vibecoders.co -->
+          <aside class="mt-10 bg-raised border-l-[3px] border-acid px-5 sm:px-6 py-5 max-w-[36rem]" aria-label="Featured on vibecoders.co">
+            <p class="text-[0.68rem] font-semibold tracking-[0.14em] uppercase text-fog">Featured for free on</p>
+            <a href="https://vibecoders.co" target="_blank" rel="noopener" class="inline-block font-display text-[1.75rem] leading-tight mt-1 hover:text-acid transition-colors">vibecoders.co</a>
+            <p class="text-[0.95rem] text-fog leading-relaxed mt-1.5">
+              Every profile and job post here is also featured on <span class="text-snow font-medium">vibecoders.co</span> —
+              the #1 resource for vibecoders, creators &amp; founders.
+            </p>
+          </aside>
         </div>
 
-        <!-- Terminal mock -->
-        <div data-nosnippet class="relative fade-in hidden sm:block" style="animation-delay:120ms">
-          <div class="absolute -inset-4 rounded-[1.75rem] bg-gradient-to-br from-acid/20 via-violet/20 to-pink/20 blur-2xl"></div>
-          <div class="relative card !rounded-2xl overflow-hidden shadow-2xl">
-            <div class="flex items-center gap-2 px-4 py-3 border-b border-line bg-raised/60">
-              <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span>
-              <span class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span>
-              <span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
-              <span class="ml-3 font-mono text-[0.7rem] text-fog">~/my-first-job — zsh</span>
-            </div>
-            <div class="p-5 sm:p-6 pb-12 sm:pb-14 font-mono text-[0.82rem] leading-[1.9]">
-              <p class="term-line"><span class="text-violet">~</span> <span class="text-acid">$</span> npx vibecoding join</p>
-              <p class="term-line text-fog">  ↳ 3 projects · github.com/you</p>
-              <p class="term-line"><span class="text-acid">✓</span> you're part of the community</p>
-              <p class="term-line"><span class="text-acid">✓</span> "habit-loop" got <span class="text-pink">24 upvotes</span></p>
-              <p class="term-line"><span class="text-acid">✓</span> 5 new connections this week</p>
-              <p class="term-line"><span class="text-acid">✓</span> referred for a dev job 🎉</p>
-              <p class="term-line"><span class="text-violet">~</span> <span class="text-acid">$</span> <span class="caret inline-block w-2 h-4 bg-acid align-middle"></span></p>
-            </div>
-          </div>
+        <!-- Rail: what's being featured right now -->
+        {(heroBuilders.length > 0 || heroJobs.length > 0) && (
+          <aside class="fade-in lg:border-l lg:border-line lg:pl-10" style="animation-delay:100ms" aria-label="Latest builders and jobs">
+            {heroBuilders.length > 0 && (
+              <section aria-labelledby="hero-builders">
+                <h2 id="hero-builders" class="font-display text-[1.05rem] tracking-[0.1em] uppercase text-center pb-3 border-b border-snow">New builders</h2>
+                <ul class="divide-y divide-line">
+                  {heroBuilders.map(p => (
+                    <li>
+                      <a href={`/profile/${profileSlug(p)}/`} class="group flex items-start gap-3 py-3.5">
+                        <span class="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-[#F2F2F2] grid place-items-center text-[0.75rem] font-semibold text-fog">
+                          {p.image_url
+                            ? <img src={p.image_url} alt="" width="40" height="40" loading="lazy" class="w-full h-full object-cover" />
+                            : initials(profileName(p))}
+                        </span>
+                        <span class="min-w-0">
+                          <span class="block font-semibold text-[0.92rem] leading-snug group-hover:text-acid transition-colors">{profileName(p)}</span>
+                          {profileHeadline(p) && <span class="block text-[0.82rem] text-fog leading-snug line-clamp-2">{profileHeadline(p)}</span>}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <a href="#builders" class="block text-[0.8rem] font-semibold text-acid hover:underline underline-offset-4 mt-1">See all builders →</a>
+              </section>
+            )}
 
-          <!-- Floating badge -->
-          <div class="absolute -bottom-8 -left-6 card !rounded-2xl px-4 py-3 flex items-center gap-3 shadow-xl rotate-[-3deg]">
-            <span class="text-[1.4rem]">🤝</span>
-            <div>
-              <p class="text-[0.82rem] font-semibold leading-tight">Job lead shared</p>
-              <p class="font-mono text-[0.66rem] text-fog">from a community member</p>
-            </div>
-          </div>
-        </div>
-
+            {heroJobs.length > 0 && (
+              <section aria-labelledby="hero-jobs" class:list={[heroBuilders.length > 0 && 'mt-8']}>
+                <h2 id="hero-jobs" class="font-display text-[1.05rem] tracking-[0.1em] uppercase text-center pb-3 border-b border-snow">Job posts</h2>
+                <ul class="divide-y divide-line">
+                  {heroJobs.map(j => (
+                    <li>
+                      <a href={`/jobs/${jobPostSlug(j)}/`} class="group block py-3.5">
+                        <span class="block font-semibold text-[0.92rem] leading-snug group-hover:text-acid transition-colors">{j.title}</span>
+                        <span class="block text-[0.82rem] text-fog leading-snug">{j.name} · {jobType(j.employment_type).label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <a href="/jobs/" class="block text-[0.8rem] font-semibold text-acid hover:underline underline-offset-4 mt-1">See all jobs →</a>
+              </section>
+            )}
+          </aside>
+        )}
       </div>
     </section>
 
@@ -188,7 +214,7 @@ const TOOLS = ['Cursor', 'Claude Code', 'Lovable', 'v0', 'Bolt', 'Replit', 'Wind
 
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
         <div>
-          <span class="eyebrow">// the community</span>
+          <span class="eyebrow">the community</span>
           <h2 class="font-bold tracking-[-0.03em] text-[clamp(1.9rem,4vw,2.8rem)] leading-tight mt-2">
             Talent that ships. <span class="text-fog">Ready for a first shot.</span>
           </h2>
@@ -219,7 +245,7 @@ const TOOLS = ['Cursor', 'Claude Code', 'Lovable', 'v0', 'Bolt', 'Replit', 'Wind
       </div>
 
       <!-- "New since last visit" banner (shown by JS) -->
-      <div id="new-visit-banner" class="hidden items-center justify-between gap-4 mb-6 px-4 py-3 rounded-xl border border-acid/30 bg-acid/5">
+      <div id="new-visit-banner" class="hidden items-center justify-between gap-4 mb-6 px-4 py-3 rounded border border-acid/30 bg-acid/5">
         <span class="flex items-center gap-2 text-[0.9rem] text-acid">
           <span class="w-1.5 h-1.5 rounded-full bg-acid shrink-0 vc-pulse"></span>
           <span id="new-visit-text"></span>
@@ -233,7 +259,7 @@ const TOOLS = ['Cursor', 'Claude Code', 'Lovable', 'v0', 'Bolt', 'Replit', 'Wind
         {[...Array(6)].map(() => (
           <div class="card p-6 animate-pulse">
             <div class="flex gap-4">
-              <div class="w-14 h-14 rounded-2xl bg-raised"></div>
+              <div class="w-14 h-14 rounded bg-raised"></div>
               <div class="flex-1 space-y-2 pt-1">
                 <div class="h-3.5 bg-raised rounded w-3/4"></div>
                 <div class="h-5 bg-raised rounded-full w-28"></div>
@@ -280,7 +306,7 @@ const TOOLS = ['Cursor', 'Claude Code', 'Lovable', 'v0', 'Bolt', 'Replit', 'Wind
     <section id="jobs" class="scroll-mt-20 max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-28">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
         <div>
-          <span class="eyebrow">// paid work</span>
+          <span class="eyebrow">paid work</span>
           <h2 class="font-bold tracking-[-0.03em] text-[clamp(1.9rem,4vw,2.8rem)] leading-tight mt-2">
             AI developer &amp; <span class="gradient-text">vibe coding jobs.</span>
           </h2>
@@ -308,7 +334,7 @@ const TOOLS = ['Cursor', 'Claude Code', 'Lovable', 'v0', 'Bolt', 'Replit', 'Wind
 
     <!-- ═══════════ HOW IT WORKS ═══════════════════════════════ -->
     <section id="how" class="scroll-mt-20 max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-28">
-      <span class="eyebrow">// how it works</span>
+      <span class="eyebrow">how it works</span>
       <h2 class="font-bold tracking-[-0.03em] text-[clamp(1.9rem,4vw,2.8rem)] leading-tight mt-2 max-w-2xl">
         No 5-years-of-experience gatekeeping. <span class="gradient-text">Just show your work.</span>
       </h2>
@@ -333,13 +359,13 @@ const TOOLS = ['Cursor', 'Claude Code', 'Lovable', 'v0', 'Bolt', 'Replit', 'Wind
 
     <!-- ═══════════ COMMUNITY ══════════════════════════════════ -->
     <section id="community" class="scroll-mt-20 max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-28">
-      <div class="relative card !rounded-[1.75rem] overflow-hidden p-7 sm:p-12">
+      <div class="relative card !rounded overflow-hidden p-7 sm:p-12">
         <div class="orb w-[380px] h-[380px] bg-violet -top-40 -right-20 !opacity-35"></div>
         <div class="orb w-[260px] h-[260px] bg-acid -bottom-32 left-10 !opacity-15"></div>
 
         <div class="relative grid lg:grid-cols-[1.1fr_1fr] gap-10 items-center">
           <div>
-            <span class="eyebrow">// be part of something</span>
+            <span class="eyebrow">be part of something</span>
             <h2 class="font-bold tracking-[-0.03em] text-[clamp(1.9rem,4vw,2.6rem)] leading-tight mt-2">
               Nobody gets their first job alone.
             </h2>
@@ -361,7 +387,7 @@ const TOOLS = ['Cursor', 'Claude Code', 'Lovable', 'v0', 'Bolt', 'Replit', 'Wind
               { icon: '⭐', t: 'Endorse people you have built with' },
               { icon: '📣', t: 'Share job leads & referrals' },
             ].map(x => (
-              <li class="rounded-2xl border border-line bg-raised/70 p-4 sm:p-5">
+              <li class="rounded border border-line bg-raised/70 p-4 sm:p-5">
                 <span class="text-[1.4rem]">{x.icon}</span>
                 <p class="font-medium text-[0.95rem] mt-3 leading-snug">{x.t}</p>
               </li>
@@ -373,7 +399,7 @@ const TOOLS = ['Cursor', 'Claude Code', 'Lovable', 'v0', 'Bolt', 'Replit', 'Wind
 
     <!-- ═══════════ FAQ ════════════════════════════════════════ -->
     <section id="faq" class="scroll-mt-20 max-w-3xl mx-auto px-4 sm:px-6 md:px-8 pt-28">
-      <span class="eyebrow">// questions</span>
+      <span class="eyebrow">questions</span>
       <h2 class="font-bold tracking-[-0.03em] text-[clamp(1.9rem,4vw,2.6rem)] leading-tight mt-2">
         AI developer &amp; vibe coding jobs, <span class="gradient-text">explained.</span>
       </h2>

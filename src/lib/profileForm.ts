@@ -153,6 +153,50 @@ export async function persistRemoteImage(url: string, supabaseUrl: string, anonK
   }
 }
 
+// ── Draft autosave (so leaving the page never loses what they typed) ──
+
+const DRAFT_FIELDS = ['name', 'title', 'description', 'link', 'locations'] as const;
+const draftKey = (userId: string) => `vc_profile_draft_${userId}`;
+
+/** Save the basic fields to this browser. Ignored if storage is blocked (private mode etc.). */
+export function saveDraft(userId: string) {
+  const draft: Record<string, string | boolean> = {};
+  for (const id of DRAFT_FIELDS) draft[id] = $(id).value;
+  draft.employment_type = document.querySelector<HTMLInputElement>('input[name="employment_type"]:checked')?.value ?? '';
+  draft.is_remote = $('is-remote').checked;
+  try { localStorage.setItem(draftKey(userId), JSON.stringify(draft)); } catch { /* storage unavailable */ }
+}
+
+/** Put a saved draft back into the form. Returns true if there was one with anything in it. */
+export function restoreDraft(userId: string) {
+  let draft: Record<string, string | boolean> | null = null;
+  try { draft = JSON.parse(localStorage.getItem(draftKey(userId)) ?? 'null'); } catch { return false; }
+  if (!draft || !DRAFT_FIELDS.some(id => String(draft![id] ?? '').trim())) return false;
+  for (const id of DRAFT_FIELDS) if (typeof draft[id] === 'string') $(id).value = draft[id] as string;
+  const radio = document.querySelector<HTMLInputElement>(`input[name="employment_type"][value="${draft.employment_type}"]`);
+  if (radio) radio.checked = true;
+  if (typeof draft.is_remote === 'boolean') $('is-remote').checked = draft.is_remote;
+  $('name').form?.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
+}
+
+export function clearDraft(userId: string) {
+  try { localStorage.removeItem(draftKey(userId)); } catch { /* storage unavailable */ }
+}
+
+/** One-tap headline suggestions under the Headline field (buttons with data-headline) */
+export function initHeadlineSuggestions() {
+  document.querySelectorAll<HTMLButtonElement>('[data-headline]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = $('title');
+      input.value = btn.dataset.headline!;
+      input.removeAttribute('aria-invalid');
+      input.focus();
+      input.form?.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+}
+
 // ── Import from LinkedIn / Google (top of <ProfileFields />) ──
 
 type ImportedFields = { provider: string; name: string | null; avatarUrl: string | null };

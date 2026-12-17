@@ -1,0 +1,7 @@
+---
+// Legacy URL from when this was a job board — permanently moved to /profile/.
+export const prerender = false;
+
+const { slug } = Astro.params;
+return Astro.redirect(slug ? `/profile/${slug}/` : '/', 301);
+---

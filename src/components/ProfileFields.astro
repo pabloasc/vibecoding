@@ -17,8 +17,8 @@ import SocialButtons from './SocialButtons.astro';
   </div>
 
   <!-- Import name + photo from LinkedIn / Google (wired by the page via onImportClick) -->
-  <div class="rounded-2xl border border-line p-4 sm:p-5"
-       style="background: linear-gradient(120deg, rgba(10,102,194,0.22), rgba(157,123,255,0.12) 55%, rgba(255,95,162,0.12));">
+  <div class="rounded border border-line p-4 sm:p-5"
+       style="background: rgba(10,102,194,0.06);">
     <p class="font-semibold text-[1rem]">⚡ Fill this in faster</p>
     <p class="field-hint mt-0.5 mb-3.5">Import your name and photo from LinkedIn or Google — you can edit everything.</p>
     <SocialButtons variant="import" />
@@ -35,7 +35,13 @@ import SocialButtons from './SocialButtons.astro';
     <label for="title" class="field-label">Headline <span class="text-pink">*</span></label>
     <input type="text" id="title" name="title" required maxlength="80"
       placeholder="AI-native frontend builder" class="field" />
-    <p class="field-hint">What you build, in a few words. Shown under your name on the board.</p>
+    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+      <span class="field-hint mr-1">Tap one to start:</span>
+      {['AI developer', 'Vibecoder', 'Full-stack AI builder', 'Frontend developer', 'AI automation builder'].map(h => (
+        <button type="button" data-headline={h}
+          class="chip hover:border-acid/60 hover:text-acid transition-colors cursor-pointer">{h}</button>
+      ))}
+    </div>
   </div>
 
   <div class="space-y-2">
@@ -80,7 +86,7 @@ import SocialButtons from './SocialButtons.astro';
     </div>
   </div>
 
-  <label class="flex items-center justify-between gap-4 rounded-xl border border-line bg-raised px-4 py-3.5 cursor-pointer">
+  <label class="flex items-center justify-between gap-4 rounded border border-line bg-raised px-4 py-3.5 cursor-pointer">
     <span>
       <span class="block font-medium text-[0.95rem]">🌍 Open to remote work</span>
       <span class="field-hint">Most first jobs are remote — keeping this on helps.</span>
@@ -109,16 +115,16 @@ import SocialButtons from './SocialButtons.astro';
   <div id="projects-list" class="space-y-4"></div>
 
   <button type="button" id="add-project"
-    class="w-full rounded-xl border border-dashed border-line hover:border-acid/60 hover:text-acid text-fog py-3.5 text-[0.9rem] transition-colors">
+    class="w-full rounded border border-dashed border-line hover:border-acid/60 hover:text-acid text-fog py-3.5 text-[0.9rem] transition-colors">
     + Add a project
   </button>
 </fieldset>
 
 <!-- One project editor — cloned by src/lib/profileForm.ts -->
 <template id="tpl-project">
-  <div class="project-item rounded-2xl border border-line bg-raised/40 p-4 sm:p-5 space-y-3">
+  <div class="project-item rounded border border-line bg-raised/40 p-4 sm:p-5 space-y-3">
     <div class="flex items-start gap-3 sm:gap-4">
-      <label class="relative w-16 h-16 shrink-0 rounded-xl border border-dashed border-line hover:border-acid/60 bg-raised flex items-center justify-center cursor-pointer overflow-hidden transition-colors"
+      <label class="relative w-16 h-16 shrink-0 rounded border border-dashed border-line hover:border-acid/60 bg-raised flex items-center justify-center cursor-pointer overflow-hidden transition-colors"
              title="Upload a logo">
         <input type="file" accept="image/jpeg,image/png,image/webp" class="project-file absolute inset-0 w-full h-full opacity-0 cursor-pointer" aria-label="Project logo" />
         <span class="project-logo pointer-events-none w-full h-full flex items-center justify-center font-mono text-[0.62rem] text-fog text-center leading-tight">+ logo</span>

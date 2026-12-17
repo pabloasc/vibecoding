@@ -21,14 +21,14 @@ function hostname(url: string) {
 
 {projects.length > 0 && (
   <section id="projects" class="card p-6 sm:p-9" data-owner-id={ownerId ?? ''}>
-    <p class="eyebrow mb-6">// projects · {projects.length}</p>
+    <p class="eyebrow mb-6">projects · {projects.length}</p>
 
     <ul class="space-y-3">
       {projects.map(project => {
         const votes = (project.project_upvotes ?? []).filter(v => v.voter);
         return (
-          <li class="flex gap-4 rounded-2xl border border-line bg-raised/40 p-4 sm:p-5">
-            <div class="w-14 h-14 shrink-0 rounded-xl border border-line bg-raised overflow-hidden flex items-center justify-center font-mono font-bold text-[1.1rem]">
+          <li class="flex gap-4 rounded border border-line bg-raised/40 p-4 sm:p-5">
+            <div class="w-14 h-14 shrink-0 rounded border border-line bg-raised overflow-hidden flex items-center justify-center font-mono font-bold text-[1.1rem]">
               {project.image_url
                 ? <img src={project.image_url} alt="" loading="lazy" width="56" height="56" class="w-full h-full object-cover" />
                 : project.title.trim()[0]?.toUpperCase()}
@@ -51,7 +51,7 @@ function hostname(url: string) {
             <!-- Upvote + who upvoted -->
             <div class="upvote group/upvote relative shrink-0 self-start" data-project-id={project.id}>
               <button type="button"
-                class="upvote-btn flex flex-col items-center justify-center gap-0.5 w-14 h-16 rounded-xl border border-line bg-raised text-snow
+                class="upvote-btn flex flex-col items-center justify-center gap-0.5 w-14 h-16 rounded border border-line bg-raised text-snow
                        hover:border-acid/60 aria-pressed:border-acid aria-pressed:bg-acid/10 aria-pressed:text-acid
                        disabled:cursor-default disabled:hover:border-line transition-colors"
                 aria-pressed="false" aria-label={`Upvote ${project.title}`}>
@@ -60,7 +60,7 @@ function hostname(url: string) {
               </button>
 
               <div class="hidden group-hover/upvote:block group-focus-within/upvote:block absolute right-0 top-full z-30 pt-2 w-64">
-                <div class="rounded-xl border border-line bg-surface shadow-2xl p-3">
+                <div class="rounded border border-line bg-surface shadow-2xl p-3">
                   <p class="font-mono text-[0.62rem] tracking-[0.14em] uppercase text-fog mb-2 px-1.5">Upvoted by</p>
                   <ul class="upvote-voters space-y-0.5 max-h-56 overflow-y-auto">
                     {votes.map(v => (

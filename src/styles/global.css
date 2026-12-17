@@ -1,20 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
-  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  /* Editorial type, in the spirit of vibecoders.co: Caslon headlines, Inter for everything else */
+  --font-display: 'Libre Caslon Display', 'Big Caslon', 'Iowan Old Style', Georgia, serif;
+  --font-serif: 'Libre Caslon Text', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  /* Small labels and meta text (kept as a token so existing `font-mono` labels pick up the new look) */
+  --font-mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
 
-  /* ── Palette — "night shift" ─────────────────────────────── */
-  --color-void:    #08080C;   /* page background            */
-  --color-surface: #111118;   /* cards, panels              */
-  --color-raised:  #181822;   /* inputs, hovered surfaces   */
-  --color-line:    #262633;   /* hairlines                  */
-  --color-fog:     #9494A8;   /* secondary text             */
-  --color-snow:    #F5F5F7;   /* primary text               */
-  --color-acid:    #C6FF3D;   /* primary accent / CTAs      */
-  --color-violet:  #9D7BFF;
-  --color-pink:    #FF5FA2;
+  /* ── Palette — "paper & ink" ─────────────────────────────────
+     Token names are historical (they date from the dark theme); the values are what count. */
+  --color-void:    #FFFFFF;   /* page background (paper)    */
+  --color-surface: #FFFFFF;   /* cards, panels              */
+  --color-raised:  #F6F6F3;   /* inputs, tinted panels      */
+  --color-line:    #E6E6E6;   /* hairlines                  */
+  --color-fog:     #555555;   /* secondary text             */
+  --color-snow:    #111111;   /* primary text (ink)         */
+  --color-acid:    #C0161C;   /* accent red: kickers, links */
+  --color-violet:  #8A8A8A;   /* muted decoration           */
+  --color-pink:    #B42318;   /* errors                     */
 }
 
 @layer base {
@@ -24,7 +28,7 @@
     color: var(--color-snow);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
@@ -43,31 +47,30 @@
 
   ::selection {
     background: var(--color-acid);
-    color: var(--color-void);
+    color: #FFFFFF;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-acid);
+    outline: 2px solid var(--color-snow);
     outline-offset: 2px;
   }
 }
 
 @layer components {
   /* ── Text ────────────────────────────────────────────────── */
+  /* Highlighted words in headlines (was a gradient in the dark theme) */
   .gradient-text {
-    background: linear-gradient(100deg, var(--color-acid) 0%, #7CFFCB 35%, var(--color-violet) 70%, var(--color-pink) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--color-acid);
   }
 
   .eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.18em;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-acid);
   }
@@ -81,17 +84,15 @@
     font-family: var(--font-sans);
     font-weight: 600;
     font-size: 0.95rem;
-    color: var(--color-void);
-    background: var(--color-acid);
+    color: #FFFFFF;
+    background: var(--color-snow);
     padding: 0.85rem 1.4rem;
-    border-radius: 999px;
-    box-shadow: 0 0 0 0 rgba(198, 255, 61, 0.0), 0 8px 30px -8px rgba(198, 255, 61, 0.55);
-    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    border-radius: 3px;
+    transition: background 0.2s ease;
     white-space: nowrap;
   }
   .btn-primary:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 0 0 4px rgba(198, 255, 61, 0.15), 0 12px 40px -8px rgba(198, 255, 61, 0.7);
+    background: var(--color-acid);
   }
   .btn-primary:disabled {
     opacity: 0.45;
@@ -108,35 +109,35 @@
     font-weight: 500;
     font-size: 0.95rem;
     color: var(--color-snow);
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--color-line);
+    background: #FFFFFF;
+    border: 1px solid #CFCFCF;
     padding: 0.85rem 1.4rem;
-    border-radius: 999px;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    border-radius: 3px;
+    transition: border-color 0.2s ease, color 0.2s ease;
     white-space: nowrap;
   }
   .btn-ghost:hover {
-    border-color: #44445a;
-    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--color-snow);
   }
 
   .btn-danger {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.72rem;
+    font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-pink);
-    border: 1px solid rgba(255, 95, 162, 0.4);
+    border: 1px solid rgba(180, 35, 24, 0.4);
     padding: 0.7rem 1.2rem;
-    border-radius: 999px;
+    border-radius: 3px;
     transition: background 0.2s ease, color 0.2s ease;
   }
   .btn-danger:hover {
     background: var(--color-pink);
-    color: var(--color-void);
+    color: #FFFFFF;
   }
 
   /* ── Social sign-in buttons (brand colors) ───────────────── */
@@ -150,50 +151,48 @@
     font-weight: 600;
     font-size: 0.98rem;
     padding: 0.9rem 1.2rem;
-    border-radius: 999px;
-    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    border-radius: 3px;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
   }
-  .oauth-btn:hover { transform: translateY(-1px); }
   .oauth-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
   .oauth-btn-sm { font-size: 0.88rem; padding: 0.65rem 1rem; }
 
   .oauth-linkedin {
     color: #fff;
     background: #0A66C2;
-    box-shadow: 0 8px 28px -10px rgba(10, 102, 194, 0.8);
   }
-  .oauth-linkedin:hover { box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.25), 0 12px 36px -10px rgba(10, 102, 194, 0.9); }
+  .oauth-linkedin:hover { background: #004182; }
 
   .oauth-google {
     color: #1F1F1F;
     background: #FFFFFF;
-    box-shadow: 0 8px 28px -12px rgba(255, 255, 255, 0.45);
+    border: 1px solid #CFCFCF;
   }
-  .oauth-google:hover { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.15), 0 12px 36px -10px rgba(255, 255, 255, 0.5); }
+  .oauth-google:hover { border-color: #1F1F1F; }
 
   /* ── Chips / tags ────────────────────────────────────────── */
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.04em;
-    color: #C4C4D4;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--color-line);
-    padding: 0.28rem 0.6rem;
-    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #4D4D4D;
+    background: #F2F2F2;
+    border: 1px solid transparent;
+    padding: 0.3rem 0.55rem;
+    border-radius: 3px;
     white-space: nowrap;
     line-height: 1;
   }
   .chip-acid {
     color: var(--color-acid);
-    background: rgba(198, 255, 61, 0.08);
-    border-color: rgba(198, 255, 61, 0.25);
+    background: rgba(192, 22, 28, 0.06);
+    border-color: rgba(192, 22, 28, 0.18);
   }
   .chip-new {
-    color: var(--color-void);
+    color: #FFFFFF;
     background: var(--color-acid);
     border-color: var(--color-acid);
     font-weight: 600;
@@ -204,13 +203,12 @@
     position: relative;
     background: var(--color-surface);
     border: 1px solid var(--color-line);
-    border-radius: 1.25rem;
-    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    border-radius: 4px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .card-hover:hover {
-    transform: translateY(-3px);
-    border-color: rgba(198, 255, 61, 0.35);
-    box-shadow: 0 20px 50px -20px rgba(157, 123, 255, 0.45);
+    border-color: #BDBDBD;
+    box-shadow: 0 10px 30px -18px rgba(17, 17, 17, 0.35);
   }
 
   /* Profile grid — a component class so the `hidden` utility can override it */
@@ -227,43 +225,44 @@
 
   /* ── Avatars ─────────────────────────────────────────────── */
   .avatar-ring {
-    padding: 2px;
-    border-radius: 1rem;
-    background: linear-gradient(135deg, var(--color-acid), var(--color-violet) 60%, var(--color-pink));
+    padding: 1px;
+    border-radius: 999px;
+    background: var(--color-line);
   }
   .avatar-inner {
     width: 100%;
     height: 100%;
-    border-radius: calc(1rem - 2px);
-    background: var(--color-raised);
+    border-radius: 999px;
+    background: #F2F2F2;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: var(--font-mono);
-    font-weight: 700;
-    color: var(--color-snow);
+    font-weight: 600;
+    color: #4D4D4D;
   }
 
   /* ── Form fields ─────────────────────────────────────────── */
   .field-label {
     display: block;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-fog);
+    color: #4D4D4D;
   }
   .field-hint {
     font-family: var(--font-sans);
     font-size: 0.8rem;
-    color: #6E6E82;
+    color: #6B6B6B;
   }
   .field {
     width: 100%;
-    background: var(--color-raised);
-    border: 1px solid var(--color-line);
-    border-radius: 0.85rem;
+    background: #FFFFFF;
+    border: 1px solid #D4D4D4;
+    border-radius: 3px;
     padding: 0.85rem 1rem;
     font-family: var(--font-sans);
     font-size: 0.95rem;
@@ -271,26 +270,23 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .field::placeholder {
-    color: #5A5A6E;
+    color: #9A9A9A;
   }
   .field:focus {
     outline: none;
-    border-color: var(--color-acid);
-    box-shadow: 0 0 0 3px rgba(198, 255, 61, 0.15);
+    border-color: var(--color-snow);
+    box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
   }
   .field[aria-invalid="true"] {
     border-color: var(--color-pink);
-    box-shadow: 0 0 0 3px rgba(255, 95, 162, 0.2);
+    box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12);
   }
   select.field {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%239494A8' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23555555' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 1rem center;
     padding-right: 2.5rem;
-  }
-  input[type="date"].field::-webkit-calendar-picker-indicator {
-    filter: invert(0.7);
   }
 
   /* Segmented tabs (sign in / sign up, upload / url) */
@@ -300,17 +296,18 @@
     padding: 0.25rem;
     background: var(--color-raised);
     border: 1px solid var(--color-line);
-    border-radius: 999px;
+    border-radius: 4px;
   }
   .seg-btn {
     flex: 1;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-fog);
     padding: 0.6rem 0.75rem;
-    border-radius: 999px;
+    border-radius: 2px;
     transition: background 0.2s ease, color 0.2s ease;
   }
   .seg-btn:hover {
@@ -318,7 +315,7 @@
   }
   .seg-btn[aria-selected="true"] {
     background: var(--color-snow);
-    color: var(--color-void);
+    color: #FFFFFF;
   }
 
   /* Option pills (radio buttons styled as chips) */
@@ -336,21 +333,21 @@
     align-items: center;
     gap: 0.4rem;
     font-size: 0.85rem;
-    color: #C4C4D4;
-    background: var(--color-raised);
-    border: 1px solid var(--color-line);
-    padding: 0.55rem 0.95rem;
-    border-radius: 999px;
+    color: var(--color-snow);
+    background: #FFFFFF;
+    border: 1px solid #D4D4D4;
+    padding: 0.5rem 0.9rem;
+    border-radius: 3px;
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
   }
   .pill-option span:hover {
-    border-color: #44445a;
+    border-color: var(--color-snow);
   }
   .pill-option input:checked + span {
-    color: var(--color-void);
-    background: var(--color-acid);
-    border-color: var(--color-acid);
+    color: #FFFFFF;
+    background: var(--color-snow);
+    border-color: var(--color-snow);
     font-weight: 600;
   }
   .pill-option input:disabled + span {
@@ -358,7 +355,7 @@
     cursor: not-allowed;
   }
   .pill-option input:focus-visible + span {
-    outline: 2px solid var(--color-acid);
+    outline: 2px solid var(--color-snow);
     outline-offset: 2px;
   }
 
@@ -369,7 +366,7 @@
     width: 2.75rem;
     height: 1.6rem;
     border-radius: 999px;
-    background: var(--color-line);
+    background: #D4D4D4;
     position: relative;
     cursor: pointer;
     transition: background 0.2s ease;
@@ -382,7 +379,8 @@
     width: 1.2rem;
     height: 1.2rem;
     border-radius: 999px;
-    background: var(--color-snow);
+    background: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     transition: transform 0.2s ease;
   }
   .toggle:checked {
@@ -390,15 +388,14 @@
   }
   .toggle:checked::after {
     transform: translateX(1.15rem);
-    background: var(--color-void);
   }
 
   /* Banners */
   .banner-error {
-    border: 1px solid rgba(255, 95, 162, 0.4);
-    background: rgba(255, 95, 162, 0.08);
-    color: #FFB3D2;
-    border-radius: 0.85rem;
+    border: 1px solid rgba(180, 35, 24, 0.3);
+    background: rgba(180, 35, 24, 0.05);
+    color: #8F1D14;
+    border-radius: 4px;
     padding: 0.85rem 1rem;
     font-size: 0.875rem;
   }
@@ -408,22 +405,40 @@
   .faq[open] .faq-icon { transform: rotate(45deg); }
 
   /* ── Backgrounds ─────────────────────────────────────────── */
-  .grid-bg {
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
-    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+  /* The dark theme's grid and glow orbs don't belong on paper — kept as no-ops so markup stays valid */
+  .grid-bg,
+  .orb {
+    display: none;
   }
 
-  .orb {
-    position: absolute;
-    border-radius: 999px;
-    filter: blur(90px);
-    opacity: 0.45;
-    pointer-events: none;
+  /* Editorial section label: red kicker + hairline rule, like a magazine front page */
+  .rule-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--color-snow);
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-acid);
   }
+}
+
+/* Headlines in Caslon, regular weight (vibecoders.co style). Unlayered on purpose: it must win over
+   the bold/tight-tracking utilities that pages still carry from the old sans-serif design. */
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 /* ── Motion ──────────────────────────────────────────────────── */

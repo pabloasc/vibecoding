@@ -2,7 +2,7 @@
 const year = new Date().getFullYear();
 ---
 
-<footer class="relative mt-24 border-t border-line overflow-hidden">
+<footer class="relative mt-24 border-t-2 border-snow overflow-hidden">
   <div class="orb w-[420px] h-[220px] bg-violet -bottom-32 left-1/2 -translate-x-1/2 !opacity-20"></div>
 
   <div class="relative max-w-6xl mx-auto px-4 sm:px-6 md:px-8 py-12 grid gap-10 sm:grid-cols-[1.4fr_1fr_1fr]">
@@ -10,19 +10,23 @@ const year = new Date().getFullYear();
     <!-- Brand -->
     <div>
       <a href="/" class="inline-flex items-center gap-2.5 group mb-4" aria-label="vibecoding.work home">
-        <img src="/images/logo.png" alt="" class="h-7 w-auto invert opacity-80 group-hover:opacity-100 transition-opacity" />
-        <span class="font-sans font-bold text-[1rem] tracking-[-0.02em]">
+        <img src="/images/logo.png" alt="" class="h-6 w-auto opacity-90 group-hover:opacity-100 transition-opacity" />
+        <span class="font-display text-[1.35rem] leading-none">
           vibecoding<span class="text-acid">.work</span>
         </span>
       </a>
       <p class="text-[0.9rem] text-fog leading-relaxed max-w-xs">
         A community of AI developers and vibecoders helping each other land their first real job. Connect, share, be part of something.
       </p>
+      <p class="text-[0.85rem] text-fog mt-3">
+        Profiles and job posts are featured on
+        <a href="https://vibecoders.co" class="text-acid font-semibold hover:underline underline-offset-4" target="_blank" rel="noopener">vibecoders.co</a>.
+      </p>
     </div>
 
     <!-- Builders -->
     <div class="flex flex-col gap-2.5">
-      <p class="font-mono text-[0.68rem] tracking-[0.16em] uppercase text-snow/60 mb-1">Community</p>
+      <p class="font-mono text-[0.68rem] tracking-[0.16em] uppercase text-snow mb-1">Community</p>
       <a href="/submit" class="text-[0.9rem] text-fog hover:text-acid transition-colors">Join the community</a>
       <a href="/#builders" class="text-[0.9rem] text-fog hover:text-snow transition-colors">Meet the builders</a>
       <a href="/#how" class="text-[0.9rem] text-fog hover:text-snow transition-colors">How it works</a>
@@ -30,7 +34,7 @@ const year = new Date().getFullYear();
 
     <!-- Jobs -->
     <div class="flex flex-col gap-2.5">
-      <p class="font-mono text-[0.68rem] tracking-[0.16em] uppercase text-snow/60 mb-1">Jobs</p>
+      <p class="font-mono text-[0.68rem] tracking-[0.16em] uppercase text-snow mb-1">Jobs</p>
       <a href="/jobs/" class="text-[0.9rem] text-fog hover:text-snow transition-colors">AI developer jobs</a>
       <a href="/post-job" class="text-[0.9rem] text-fog hover:text-acid transition-colors">Post a job — free</a>
     </div>

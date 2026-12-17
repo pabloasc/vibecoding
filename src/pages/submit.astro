@@ -37,7 +37,7 @@ const webPage = JSON.stringify({
 
       <!-- Page header -->
       <div class="max-w-2xl mb-10 fade-in">
-        <span class="eyebrow">// join the launchpad</span>
+        <span class="eyebrow">join the launchpad</span>
         <h1 class="font-bold tracking-[-0.035em] leading-[1] text-[clamp(2.4rem,6vw,3.8rem)] mt-3">
           Drop your <span class="gradient-text">profile.</span>
         </h1>
@@ -85,17 +85,23 @@ const webPage = JSON.stringify({
             <p id="auth-error-msg">An error occurred.</p>
           </div>
 
-          <div id="signup-success" class="hidden rounded-xl border border-acid/30 bg-acid/5 p-5 mb-4">
+          <div id="signup-success" class="hidden rounded border border-acid/30 bg-acid/5 p-5 mb-4" role="status">
             <p class="eyebrow mb-2">Almost there</p>
             <p class="font-semibold text-[1.2rem]">Check your inbox 📬</p>
-            <p class="text-fog text-[0.9rem] mt-1">Click the confirmation link to activate your account, then sign in.</p>
+            <p class="text-fog text-[0.9rem] mt-1">
+              We sent a link to <span id="signup-sent-email" class="text-snow font-medium"></span>.
+              Click it and you'll come right back here to finish your profile.
+            </p>
+            <p class="text-fog text-[0.85rem] mt-3">
+              Can't find it? Check your spam folder, or
+              <button type="button" id="resend-btn" class="text-acid font-medium hover:underline underline-offset-4">send it again</button>.
+            </p>
           </div>
 
           <!-- Sign up form -->
           <form id="signup-form" class="space-y-3">
             <input type="email" id="signup-email" required placeholder="you@email.com" autocomplete="email" class="field" aria-label="Email" />
-            <input type="password" id="signup-password" required placeholder="Password" autocomplete="new-password" class="field" aria-label="Password" />
-            <input type="password" id="signup-confirm" required placeholder="Confirm password" autocomplete="new-password" class="field" aria-label="Confirm password" />
+            <input type="password" id="signup-password" required minlength="6" placeholder="Password (6+ characters)" autocomplete="new-password" class="field" aria-label="Password" />
             <button type="submit" id="signup-btn" class="btn-primary w-full !mt-5">Create account →</button>
           </form>
 
@@ -113,7 +119,7 @@ const webPage = JSON.stringify({
             { icon: '🤝', t: 'Grow your network',                   d: 'Connect with AI developers and vibecoders on the same path, share tips and job leads, and vouch for each other.' },
             { icon: '⚡', t: 'Land your first paid assignment',     d: 'Freelance projects, internships and first roles — no 5-years-required.' },
           ].map(x => (
-            <li class="flex gap-4 rounded-2xl border border-line bg-surface/60 p-5">
+            <li class="flex gap-4 rounded border border-line bg-surface/60 p-5">
               <span class="text-[1.5rem] leading-none">{x.icon}</span>
               <div>
                 <p class="font-semibold">{x.t}</p>
@@ -158,12 +164,10 @@ const webPage = JSON.stringify({
         <form id="submit-form" class="space-y-5" novalidate>
 
           <!-- Signed in, but no profile is linked to this account (shown by the script) -->
-          <div id="no-profile-note" class="hidden rounded-2xl border border-violet/30 bg-violet/10 p-4 sm:p-5 text-[0.92rem] leading-relaxed">
-            <p class="font-semibold text-snow">👋 Signed in as <span id="no-profile-email"></span></p>
-            <p class="text-fog mt-1">
-              There's no profile linked to this account yet, so let's create one.
-              Made a profile before? It's probably linked to a different sign-in (email, Google or LinkedIn) —
-              sign out and sign in the way you did then to edit it.
+          <div id="no-profile-note" class="hidden rounded border border-violet/30 bg-violet/10 p-4 sm:p-5 text-[0.92rem] leading-relaxed">
+            <p class="font-semibold text-snow">👋 Welcome — you're in! Let's get your profile live.</p>
+            <p class="text-fog text-[0.82rem] mt-1">
+              Signed in as <span id="no-profile-email"></span>. Made a profile before with another sign-in? Sign out and use that one.
             </p>
           </div>
 
@@ -182,7 +186,7 @@ const webPage = JSON.stringify({
               </div>
 
               <div id="img-pane-upload">
-                <div class="relative flex items-center gap-4 rounded-xl border border-dashed border-line hover:border-acid/60 bg-raised/50 p-4 transition-colors cursor-pointer">
+                <div class="relative flex items-center gap-4 rounded border border-dashed border-line hover:border-acid/60 bg-raised/50 p-4 transition-colors cursor-pointer">
                   <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"
                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                   <div class="avatar-ring w-14 h-14 shrink-0">
@@ -214,7 +218,7 @@ const webPage = JSON.stringify({
           <!-- What's needed to publish — ticks as they type -->
           <div id="publish-checklist" class="card p-5">
             <p class="font-semibold">✅ To publish</p>
-            <p class="field-hint mt-0.5 mb-3.5">Just these 4 — everything else is optional.</p>
+            <p class="field-hint mt-0.5 mb-3.5">Just these 4 — everything else is optional. Your progress saves automatically.</p>
             <ul class="space-y-2.5">
               {REQUIRED_FIELDS.map(f => (
                 <li data-field={f.id} data-done="false" class="check-item flex items-center gap-2.5 text-[0.92rem]">
@@ -225,9 +229,9 @@ const webPage = JSON.stringify({
             </ul>
           </div>
 
-          <p class="eyebrow pt-2">// live preview</p>
+          <p class="eyebrow pt-2">live preview</p>
           <div id="preview" class="pointer-events-none"><ProfileCard /></div>
-          <div class="rounded-2xl border border-line bg-surface/60 p-5 text-[0.88rem] text-fog leading-relaxed">
+          <div class="rounded border border-line bg-surface/60 p-5 text-[0.88rem] text-fog leading-relaxed">
             <p class="font-semibold text-snow mb-2">💡 Profiles that get replies…</p>
             <ul class="space-y-1.5">
               <li>· link to something you actually shipped</li>
@@ -255,8 +259,9 @@ const webPage = JSON.stringify({
     initProjectEditor, readProjects, validateProjects, saveProjects,
     persistRemoteImage, applyImportedProfile, showImportStatus, importedMessage, onImportClick, initAboutTemplate,
     profileFieldError, flagField, updatePublishChecklist,
+    saveDraft, restoreDraft, clearDraft, initHeadlineSuggestions,
   } from '../lib/profileForm';
-  import { SOCIAL_PROVIDERS, isSocialProvider, importedProfile, connectToImport, clearImportParam } from '../lib/socialAuth';
+  import { SOCIAL_PROVIDERS, isSocialProvider, importedProfile, connectToImport, clearImportParam, returnUrl } from '../lib/socialAuth';
 
   const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL;
   const SUPABASE_ANON_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
@@ -297,9 +302,15 @@ const webPage = JSON.stringify({
     authCheckingEl.classList.add('hidden');
     authWallEl.classList.add('hidden');
     if (successEl.classList.contains('hidden')) formWrapEl.classList.remove('hidden');
+    if (signedInUser && !draftRestored) {
+      draftRestored = true;
+      if (restoreDraft(signedInUser.id)) showImportStatus('✓ Welcome back — we kept what you typed last time.');
+    }
     // Deferred: Supabase calls inside onAuthStateChange can deadlock the auth client
     setTimeout(prefillFromSocial, 0);
   }
+
+  let draftRestored = false;
 
   function showHasProfile(p: Profile) {
     setStep(3);
@@ -374,38 +385,78 @@ const webPage = JSON.stringify({
     loginBtn.disabled = false;
     loginBtn.textContent = 'Sign in →';
 
-    if (error) showAuthError(error.message);
+    if (error) {
+      if (/not confirmed/i.test(error.message)) {
+        // They signed up but never clicked the email link — offer to send it again
+        showSignupSent(email);
+        showAuthError('Please confirm your email first — we sent you a link (check spam too).');
+      } else if (/invalid login credentials/i.test(error.message)) {
+        showAuthError('Wrong email or password. Joined with LinkedIn or Google? Use those buttons above.');
+      } else {
+        showAuthError(error.message);
+      }
+    }
     // On success, onAuthStateChange fires and calls showForm()
   });
 
   // ── Sign up ───────────────────────────────────────────────
   const signupBtn = document.getElementById('signup-btn') as HTMLButtonElement;
 
+  let sentToEmail = '';
+
+  /** "Check your inbox" panel, with the address and a resend button */
+  function showSignupSent(email: string) {
+    sentToEmail = email;
+    document.getElementById('signup-sent-email')!.textContent = email;
+    signupFormEl.classList.add('hidden');
+    loginFormEl.classList.add('hidden');
+    signupSuccessEl.classList.remove('hidden');
+  }
+
   signupFormEl.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email    = (document.getElementById('signup-email') as HTMLInputElement).value.trim();
     const password = (document.getElementById('signup-password') as HTMLInputElement).value;
-    const confirm  = (document.getElementById('signup-confirm') as HTMLInputElement).value;
 
     if (!email || !password) return;
-    if (password !== confirm) { showAuthError('Passwords do not match.'); return; }
+    if (password.length < 6) { showAuthError('Use at least 6 characters for your password.'); return; }
 
     signupBtn.disabled = true;
     signupBtn.textContent = 'Creating account…';
     authErrorEl.classList.add('hidden');
 
-    const { error } = await supabase.auth.signUp({ email, password });
+    // The confirmation link brings them back to this page (not the homepage) to finish their profile
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: returnUrl() } });
 
     signupBtn.disabled = false;
     signupBtn.textContent = 'Create account →';
 
-    if (error) {
+    // Email already taken: with confirmation OFF Supabase returns an error ("User already registered");
+    // with confirmation ON it returns a fake success with no identities. Handle both the same way.
+    const alreadyRegistered = error
+      ? (error as { code?: string }).code === 'user_already_exists' || /already registered/i.test(error.message)
+      : !!data.user && data.user.identities?.length === 0;
+
+    if (alreadyRegistered) {
+      switchAuthTab('signin');
+      (document.getElementById('login-email') as HTMLInputElement).value = email;
+      showAuthError('This email already has an account — sign in here, or use LinkedIn/Google if that\'s how you joined.');
+    } else if (error) {
       showAuthError(error.message);
-    } else {
-      signupFormEl.classList.add('hidden');
-      signupSuccessEl.classList.remove('hidden');
+    } else if (!data.session) {
+      // Only happens if "Confirm email" is turned back on in Supabase
+      showSignupSent(email);
     }
-    // If email confirmation is disabled in Supabase, onAuthStateChange fires immediately
+    // With email confirmation off, there's a session right away and onAuthStateChange shows the form
+  });
+
+  const resendBtn = document.getElementById('resend-btn') as HTMLButtonElement;
+  resendBtn.addEventListener('click', async () => {
+    if (!sentToEmail) return;
+    resendBtn.disabled = true;
+    const { error } = await supabase.auth.resend({ type: 'signup', email: sentToEmail, options: { emailRedirectTo: returnUrl() } });
+    resendBtn.textContent = error ? 'try again in a minute' : 'sent again ✓';
+    setTimeout(() => { resendBtn.disabled = false; resendBtn.textContent = 'send it again'; }, 60_000);
   });
 
   // ── Avatar source tabs ────────────────────────────────────
@@ -513,6 +564,7 @@ const webPage = JSON.stringify({
   });
 
   initAboutTemplate();
+  initHeadlineSuggestions();
 
   // ── Live preview ──────────────────────────────────────────
   const previewCard = document.querySelector<HTMLElement>('#preview .p-card')!;
@@ -535,7 +587,11 @@ const webPage = JSON.stringify({
 
   submitFormEl.addEventListener('input', () => {
     if (previewDebounce) clearTimeout(previewDebounce);
-    previewDebounce = setTimeout(() => { updatePreview(); updatePublishChecklist(); }, 120);
+    previewDebounce = setTimeout(() => {
+      updatePreview();
+      updatePublishChecklist();
+      if (signedInUser) saveDraft(signedInUser.id);
+    }, 120);
   });
   updatePublishChecklist();
 
@@ -616,6 +672,7 @@ const webPage = JSON.stringify({
         }
       }
 
+      if (signedInUser) clearDraft(signedInUser.id);
       formWrapEl.classList.add('hidden');
       successEl.classList.remove('hidden');
       setStep(3);
@@ -631,23 +688,22 @@ const webPage = JSON.stringify({
 </script>
 
 <style>
-  .step { color: var(--color-fog); background: rgba(17, 17, 24, 0.7); border-color: var(--color-line); transition: all 0.25s ease; }
+  .step { color: var(--color-fog); background: #FFFFFF; border-color: var(--color-line); transition: all 0.25s ease; }
   .step .step-dot { background: var(--color-raised); }
   .step[data-state="active"] {
-    color: var(--color-void);
-    background: var(--color-acid);
-    border-color: var(--color-acid);
+    color: #FFFFFF;
+    background: var(--color-snow);
+    border-color: var(--color-snow);
     font-weight: 600;
-    box-shadow: 0 6px 24px -8px rgba(198, 255, 61, 0.6);
   }
-  .step[data-state="active"] .step-dot { background: rgba(8, 8, 12, 0.15); }
-  .step[data-state="done"] { color: var(--color-acid); border-color: rgba(198, 255, 61, 0.4); }
-  .step[data-state="done"] .step-dot { background: rgba(198, 255, 61, 0.15); }
+  .step[data-state="active"] .step-dot { background: rgba(255, 255, 255, 0.2); }
+  .step[data-state="done"] { color: var(--color-acid); border-color: rgba(192, 22, 28, 0.35); }
+  .step[data-state="done"] .step-dot { background: rgba(192, 22, 28, 0.08); }
   .step-bar { background: var(--color-line); transition: background 0.25s ease; }
   .step-bar[data-state="done"] { background: var(--color-acid); }
 
   .check-item { color: var(--color-fog); transition: color 0.2s ease; }
   .check-item .check-box { border-color: var(--color-line); color: transparent; transition: all 0.2s ease; }
   .check-item[data-done="true"] { color: var(--color-snow); }
-  .check-item[data-done="true"] .check-box { background: var(--color-acid); border-color: var(--color-acid); color: var(--color-void); }
+  .check-item[data-done="true"] .check-box { background: var(--color-acid); border-color: var(--color-acid); color: #FFFFFF; }
 </style>

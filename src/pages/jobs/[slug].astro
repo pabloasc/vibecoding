@@ -87,13 +87,13 @@ const metaDescription = `${job.name} is hiring: ${job.title}${job.is_remote ? ' 
 
       <!-- Header -->
       <section class="fade-in flex flex-col sm:flex-row gap-6 sm:items-center">
-        <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl border border-line bg-raised overflow-hidden flex items-center justify-center font-mono font-bold text-[2rem]">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded border border-line bg-raised overflow-hidden flex items-center justify-center font-mono font-bold text-[2rem]">
           {job.image_url
             ? <img src={job.image_url} alt={`${job.name} logo`} class="w-full h-full object-contain p-2" />
             : job.name.trim()[0]?.toUpperCase()}
         </div>
         <div class="min-w-0">
-          <span class="eyebrow">// {type.label.toLowerCase()}</span>
+          <span class="eyebrow">{type.label.toLowerCase()}</span>
           <h1 class="font-bold tracking-[-0.03em] leading-[1.05] text-[clamp(2rem,5vw,3.2rem)] mt-2">{job.title}</h1>
           <p class="text-[1.15rem] text-fog mt-2">{job.name}</p>
           <div class="flex flex-wrap gap-2 mt-4">
@@ -108,7 +108,7 @@ const metaDescription = `${job.name} is hiring: ${job.title}${job.is_remote ? ' 
       <div class="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 mt-12 items-start">
 
         <article class="card p-6 sm:p-9">
-          <p class="eyebrow mb-5">// about the role</p>
+          <p class="eyebrow mb-5">about the role</p>
           <div class="text-[1rem] sm:text-[1.05rem] leading-[1.8] text-snow/85 whitespace-pre-wrap break-words">{job.description}</div>
 
           {!expired && (
@@ -136,7 +136,7 @@ const metaDescription = `${job.name} is hiring: ${job.title}${job.is_remote ? ' 
             <p class="text-fog text-[0.88rem] mt-1">Join the community, add your projects and endorsements, then share your profile link in your application.</p>
           </a>
 
-          <a href="/post-job" class="block rounded-2xl border border-dashed border-line hover:border-acid/50 p-5 text-center transition-colors">
+          <a href="/post-job" class="block rounded border border-dashed border-line hover:border-acid/50 p-5 text-center transition-colors">
             <p class="text-[0.9rem] text-fog">Hiring developers too?</p>
             <p class="font-semibold mt-1">Post a job — it's free <span class="text-acid">→</span></p>
           </a>
