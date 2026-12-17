@@ -131,20 +131,6 @@ const webPage = JSON.stringify({
       </div>
       </div>
 
-      <!-- Already has a profile -->
-      <div id="has-profile" class="hidden card relative overflow-hidden p-8 sm:p-12 text-center max-w-2xl mx-auto">
-        <div class="orb w-[300px] h-[300px] bg-violet -top-40 left-1/2 -translate-x-1/2 !opacity-30"></div>
-        <p class="relative text-[3rem]">👋</p>
-        <p class="relative font-bold text-[2rem] tracking-tight mt-2">You're already on the board.</p>
-        <p class="relative text-fog mt-2 max-w-sm mx-auto">
-          <span id="has-profile-title" class="text-snow"></span> is live. Keep it fresh — update what you've shipped and what you're after.
-        </p>
-        <div class="relative flex flex-wrap justify-center gap-3 mt-8">
-          <a id="has-profile-edit" href="/" class="btn-primary">Edit my profile →</a>
-          <a id="has-profile-view" href="/" class="btn-ghost">View it</a>
-        </div>
-      </div>
-
       <!-- Success state -->
       <div id="success-state" class="hidden card relative overflow-hidden p-8 sm:p-12 text-center max-w-2xl mx-auto">
         <div class="orb w-[300px] h-[300px] bg-acid -top-40 left-1/2 -translate-x-1/2 !opacity-25"></div>
@@ -253,7 +239,7 @@ const webPage = JSON.stringify({
   import type { User } from '@supabase/supabase-js';
   import { supabase } from '../lib/supabase';
   import { profileSlug } from '../lib/slug';
-  import { ADMIN_EMAIL, profileName, type Profile } from '../lib/profile';
+  import { ADMIN_EMAIL } from '../lib/profile';
   import {
     readProfileFields, uploadAvatar, fillCard, fetchOwnProfile,
     initProjectEditor, readProjects, validateProjects, saveProjects,
@@ -272,7 +258,6 @@ const webPage = JSON.stringify({
   const formWrapEl     = document.getElementById('form-wrap')!;
   const submitFormEl   = document.getElementById('submit-form') as HTMLFormElement;
   const successEl      = document.getElementById('success-state')!;
-  const hasProfileEl   = document.getElementById('has-profile')!;
   let currentToken: string = SUPABASE_ANON_KEY;
 
   // ── Progress steps ────────────────────────────────────────
@@ -294,7 +279,6 @@ const webPage = JSON.stringify({
     authCheckingEl.classList.add('hidden');
     authWallEl.classList.remove('hidden');
     formWrapEl.classList.add('hidden');
-    hasProfileEl.classList.add('hidden');
   }
 
   function showForm() {
@@ -312,16 +296,6 @@ const webPage = JSON.stringify({
 
   let draftRestored = false;
 
-  function showHasProfile(p: Profile) {
-    setStep(3);
-    authCheckingEl.classList.add('hidden');
-    authWallEl.classList.add('hidden');
-    document.getElementById('has-profile-title')!.textContent = `${profileName(p)}'s profile`;
-    (document.getElementById('has-profile-edit') as HTMLAnchorElement).href = `/edit?id=${p.id}`;
-    (document.getElementById('has-profile-view') as HTMLAnchorElement).href = `/profile/${profileSlug(p)}/`;
-    hasProfileEl.classList.remove('hidden');
-  }
-
   supabase.auth.onAuthStateChange((_event, session) => {
     currentToken = session?.access_token ?? SUPABASE_ANON_KEY;
     signedInUser = session?.user ?? null;
@@ -331,12 +305,21 @@ const webPage = JSON.stringify({
     const next = new URLSearchParams(window.location.search).get('next');
     if (next && next.startsWith('/') && !next.startsWith('//')) { window.location.replace(next); return; }
 
-    // One profile per builder — send returning builders to edit instead (the admin can add more)
-    if (session.user.email === ADMIN_EMAIL || !successEl.classList.contains('hidden')) { showForm(); return; }
+    // Just published — later auth events (token refresh) must not move them off the success screen
+    if (!successEl.classList.contains('hidden')) return;
+
+    // The admin can open a blank form to add someone else's profile: /submit?new
+    const isAdmin = session.user.email === ADMIN_EMAIL;
+    if (isAdmin && new URLSearchParams(window.location.search).has('new')) { showForm(); return; }
+
+    // One profile per member: anyone who already has one (admin included) goes straight to editing it,
+    // with their saved data loaded — this page is only for creating a profile
     fetchOwnProfile(session.user.id, SUPABASE_URL, SUPABASE_ANON_KEY).then(existing => {
-      if (existing) { showHasProfile(existing); return; }
-      document.getElementById('no-profile-email')!.textContent = session.user.email ?? 'your account';
-      document.getElementById('no-profile-note')!.classList.remove('hidden');
+      if (existing) { window.location.replace(`/edit?id=${existing.id}`); return; }
+      if (!isAdmin) {
+        document.getElementById('no-profile-email')!.textContent = session.user.email ?? 'your account';
+        document.getElementById('no-profile-note')!.classList.remove('hidden');
+      }
       showForm();
     });
   });
