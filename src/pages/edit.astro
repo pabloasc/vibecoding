@@ -97,14 +97,15 @@ import ProfileFields from '../components/ProfileFields.astro';
           </div>
 
           <div id="img-pane-url" class="hidden">
-            <input type="url" id="image-url" placeholder="https://avatars.githubusercontent.com/u/…" class="field font-mono !text-[0.9rem]" aria-label="Avatar URL" />
+            <input type="url" autocapitalize="off" autocorrect="off" spellcheck="false" id="image-url" placeholder="https://avatars.githubusercontent.com/u/…" class="field font-mono !text-[0.9rem]" aria-label="Avatar URL" />
           </div>
         </div>
       </ProfileFields>
 
-      <div class="flex flex-wrap items-center gap-4 pt-2">
-        <button type="submit" id="save-btn" class="btn-primary !px-7 !py-4">Save changes →</button>
-        <a id="cancel-link" href="/" class="text-fog hover:text-snow transition-colors text-[0.9rem]">Cancel</a>
+      <!-- Save bar: stays on screen at the bottom on phones, normal row on larger screens -->
+      <div class="sticky bottom-0 z-20 -mx-4 px-4 py-3 border-t border-line bg-void/95 backdrop-blur sm:static sm:mx-0 sm:px-0 sm:py-0 sm:border-0 sm:bg-transparent sm:backdrop-blur-none flex items-center gap-4 sm:pt-2">
+        <button type="submit" id="save-btn" class="btn-primary flex-1 sm:flex-none !px-7 !py-3.5 sm:!py-4">Save changes →</button>
+        <a id="cancel-link" href="/" class="shrink-0 text-fog hover:text-snow transition-colors text-[0.9rem] px-1 py-2">Cancel</a>
       </div>
 
       <!-- Danger zone -->

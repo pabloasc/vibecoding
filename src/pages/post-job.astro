@@ -86,7 +86,7 @@ import { JOB_TYPES } from '../lib/jobPost';
 
           <div class="space-y-2">
             <label for="link" class="field-label">How to apply <span class="text-pink">*</span></label>
-            <input type="text" id="link" required placeholder="https://acme.com/careers/react-dev  or  mailto:jobs@acme.com" class="field font-mono !text-[0.9rem]" />
+            <input type="text" id="link" required inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://acme.com/careers/react-dev  or  mailto:jobs@acme.com" class="field font-mono !text-[0.9rem]" />
             <p class="field-hint">An application page, or an email address — we'll turn it into a mailto link.</p>
           </div>
 
@@ -148,9 +148,10 @@ import { JOB_TYPES } from '../lib/jobPost';
           </div>
         </fieldset>
 
-        <div class="flex flex-wrap items-center gap-4 pt-2">
-          <button type="submit" id="submit-btn" class="btn-primary !px-7 !py-4 !text-[1rem]">Publish job →</button>
-          <a href="/jobs/" class="text-fog hover:text-snow transition-colors text-[0.9rem]">Cancel</a>
+        <!-- Publish bar: stays on screen at the bottom on phones, normal row on larger screens -->
+        <div class="sticky bottom-0 z-20 -mx-4 px-4 py-3 border-t border-line bg-void/95 backdrop-blur sm:static sm:mx-0 sm:px-0 sm:py-0 sm:border-0 sm:bg-transparent sm:backdrop-blur-none flex items-center gap-4 sm:pt-2">
+          <button type="submit" id="submit-btn" class="btn-primary flex-1 sm:flex-none !px-7 !py-3.5 sm:!py-4 !text-[1rem]">Publish job →</button>
+          <a href="/jobs/" class="shrink-0 text-fog hover:text-snow transition-colors text-[0.9rem] px-1 py-2">Cancel</a>
         </div>
       </form>
     </div>

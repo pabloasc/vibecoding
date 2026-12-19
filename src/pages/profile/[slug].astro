@@ -147,7 +147,7 @@ const schemaProfilePage = {
         </div>
       </section>
 
-      <div class="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-6 mt-12 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 mt-12 items-start">
 
         <div class="space-y-6 min-w-0">
         <!-- About -->
@@ -156,10 +156,10 @@ const schemaProfilePage = {
           <p class="text-[1rem] sm:text-[1.05rem] leading-[1.8] text-snow/85 whitespace-pre-wrap break-words">{profile.description}</p>
 
           <div class="flex flex-wrap items-center gap-3 mt-10 pt-6 border-t border-line">
-            <a href={profile.link} target="_blank" rel="noopener noreferrer" class="btn-primary">
+            <a href={profile.link} target="_blank" rel="noopener noreferrer" class="btn-primary flex-1 sm:flex-none">
               {connect} ↗
             </a>
-            <button id="share-btn" class="btn-ghost">Copy link</button>
+            <button id="share-btn" class="btn-ghost flex-1 sm:flex-none">Copy link</button>
           </div>
         </article>
 

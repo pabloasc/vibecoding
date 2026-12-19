@@ -15,7 +15,7 @@ const where = locations.length > 2 ? `${locations[0]}, ${locations[1]} +${locati
 ---
 
 <article class="card card-hover fade-in group relative flex gap-4 p-5 sm:p-6" style={`animation-delay:${Math.min(index, 12) * 40}ms`}>
-  <div class="w-14 h-14 shrink-0 rounded border border-line bg-raised overflow-hidden flex items-center justify-center font-mono font-bold text-[1.1rem]">
+  <div class="w-11 h-11 sm:w-14 sm:h-14 shrink-0 rounded border border-line bg-raised overflow-hidden flex items-center justify-center font-mono font-bold text-[1.1rem]">
     {job.image_url
       ? <img src={job.image_url} alt="" loading="lazy" width="56" height="56" class="w-full h-full object-contain p-1.5" />
       : job.name.trim()[0]?.toUpperCase()}

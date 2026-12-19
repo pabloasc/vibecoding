@@ -78,7 +78,7 @@ const schemaBreadcrumb = {
       </div>
 
       <!-- Type filters (plain links so each one is crawlable) -->
-      <nav class="flex flex-wrap gap-2 mt-10" aria-label="Filter by job type">
+      <nav class="scroll-row md:flex-wrap mt-10" aria-label="Filter by job type">
         <a href="/jobs/" class:list={['pill-link', !activeType && 'is-active']}>All</a>
         {Object.entries(JOB_TYPES).map(([value, t]) => (
           <a href={`/jobs/?type=${value}`} class:list={['pill-link', activeType === value && 'is-active']}>{t.emoji} {t.label}</a>
@@ -90,7 +90,7 @@ const schemaBreadcrumb = {
       </p>
 
       {jobs.length > 0 ? (
-        <div class="grid md:grid-cols-2 gap-4 mt-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           {jobs.map((job, i) => <JobPostCard job={job} index={i} />)}
         </div>
       ) : (
@@ -105,7 +105,7 @@ const schemaBreadcrumb = {
       <!-- Employer pitch -->
       <section class="card relative overflow-hidden p-7 sm:p-10 mt-16">
         <div class="orb w-[300px] h-[300px] bg-violet -top-32 -right-16 !opacity-30"></div>
-        <div class="relative grid md:grid-cols-[1.3fr_1fr] gap-8 items-center">
+        <div class="relative grid grid-cols-1 md:grid-cols-[1.3fr_1fr] gap-8 items-center">
           <div>
             <span class="eyebrow">for companies, founders &amp; nonprofits</span>
             <h2 class="font-bold tracking-[-0.03em] text-[clamp(1.6rem,3.5vw,2.2rem)] leading-tight mt-2">Give someone their first break.</h2>

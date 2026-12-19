@@ -57,7 +57,7 @@ import SocialButtons from './SocialButtons.astro';
 
   <div class="space-y-2">
     <label for="link" class="field-label">Profile URL <span class="text-pink">*</span></label>
-    <input type="url" id="link" name="link" required
+    <input type="url" autocapitalize="off" autocorrect="off" spellcheck="false" id="link" name="link" required
       placeholder="linkedin.com/in/you" class="field font-mono !text-[0.9rem]" />
     <p class="field-hint">Your LinkedIn or GitHub — no need to type https://. That's where people will connect with you.</p>
   </div>
@@ -123,17 +123,16 @@ import SocialButtons from './SocialButtons.astro';
 <!-- One project editor — cloned by src/lib/profileForm.ts -->
 <template id="tpl-project">
   <div class="project-item rounded border border-line bg-raised/40 p-4 sm:p-5 space-y-3">
-    <div class="flex items-start gap-3 sm:gap-4">
-      <label class="relative w-16 h-16 shrink-0 rounded border border-dashed border-line hover:border-acid/60 bg-raised flex items-center justify-center cursor-pointer overflow-hidden transition-colors"
+    <!-- Phones: logo · name · ✕ on one row, link full width below. Wider: logo beside name + link -->
+    <div class="grid grid-cols-[4rem_minmax(0,1fr)_auto] gap-x-3 sm:gap-x-4 gap-y-3 items-start">
+      <label class="sm:row-span-2 relative w-16 h-16 shrink-0 rounded border border-dashed border-line hover:border-acid/60 bg-raised flex items-center justify-center cursor-pointer overflow-hidden transition-colors"
              title="Upload a logo">
         <input type="file" accept="image/jpeg,image/png,image/webp" class="project-file absolute inset-0 w-full h-full opacity-0 cursor-pointer" aria-label="Project logo" />
         <span class="project-logo pointer-events-none w-full h-full flex items-center justify-center font-mono text-[0.62rem] text-fog text-center leading-tight">+ logo</span>
       </label>
-      <div class="flex-1 min-w-0 space-y-3">
-        <input type="text" class="project-title field font-medium" maxlength="80" placeholder="Project name" aria-label="Project name" />
-        <input type="url" class="project-link field font-mono !text-[0.85rem]" placeholder="https://myproject.app" aria-label="Project link" />
-      </div>
-      <button type="button" class="project-remove w-8 h-8 shrink-0 rounded-full text-fog hover:text-pink hover:bg-pink/10 transition-colors" aria-label="Remove project">✕</button>
+      <input type="text" class="project-title field font-medium self-center sm:self-start" maxlength="80" placeholder="Project name" aria-label="Project name" />
+      <button type="button" class="project-remove w-10 h-10 sm:w-8 sm:h-8 shrink-0 self-center sm:self-start rounded-full text-fog hover:text-pink hover:bg-pink/10 transition-colors" aria-label="Remove project">✕</button>
+      <input type="url" inputmode="url" autocapitalize="off" autocorrect="off" class="project-link field font-mono !text-[0.85rem] col-span-3 sm:col-span-1 sm:col-start-2" placeholder="https://myproject.app" aria-label="Project link" />
     </div>
     <textarea class="project-description field leading-relaxed resize-y min-h-[4.5rem]" rows="2" maxlength="500"
       placeholder="What does it do? What did you build it with?" aria-label="Project description"></textarea>

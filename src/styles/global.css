@@ -28,6 +28,10 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Safety net: nothing may widen the page sideways on phones (clip, unlike hidden, keeps sticky headers working) */
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     background: var(--color-void);
     color: var(--color-snow);
     -webkit-font-smoothing: antialiased;
@@ -42,6 +46,18 @@
 
   * {
     box-sizing: border-box;
+  }
+
+  /* Browsers give <fieldset> a min-width of its widest content, so on phones a form section would stretch
+     the page instead of shrinking — let it shrink like a normal block */
+  fieldset {
+    min-width: 0;
+    min-inline-size: 0;
+  }
+
+  /* Images and media never wider than their container */
+  img, svg, video {
+    max-width: 100%;
   }
 
   a {
@@ -97,6 +113,17 @@
   }
   .btn-primary:hover {
     background: var(--color-acid);
+  }
+  .btn-primary,
+  .btn-ghost {
+    max-width: 100%;
+  }
+  @media (max-width: 400px) {
+    .btn-primary,
+    .btn-ghost {
+      white-space: normal;
+      text-align: center;
+    }
   }
   .btn-primary:disabled {
     opacity: 0.45;
@@ -174,6 +201,26 @@
   }
   .oauth-google:hover { border-color: #1F1F1F; }
 
+  /* Filter rows: one swipeable line on phones (bleeds to the screen edges), normal wrapping row from md up */
+  .scroll-row {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    padding-block: 2px;
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+  .scroll-row > * { flex-shrink: 0; }
+  @media (min-width: 640px) {
+    .scroll-row { margin-inline: -1.5rem; padding-inline: 1.5rem; }
+  }
+  @media (min-width: 768px) {
+    .scroll-row { overflow: visible; margin-inline: 0; padding-inline: 0; }
+  }
+
   /* ── Chips / tags ────────────────────────────────────────── */
   .chip {
     display: inline-flex;
@@ -218,6 +265,7 @@
   /* Profile grid — a component class so the `hidden` utility can override it */
   .grid-cards {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);   /* one column on phones that can never grow past the screen */
     gap: 1rem;
   }
   @media (min-width: 640px) {
@@ -269,8 +317,9 @@
     border-radius: 3px;
     padding: 0.85rem 1rem;
     font-family: var(--font-sans);
-    font-size: 0.95rem;
+    font-size: 1rem;            /* 16px: below this, iPhone Safari zooms the whole page when a field is tapped */
     color: var(--color-snow);
+    min-width: 0;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .field::placeholder {
@@ -312,7 +361,11 @@
     color: var(--color-fog);
     padding: 0.6rem 0.75rem;
     border-radius: 2px;
+    white-space: nowrap;
     transition: background 0.2s ease, color 0.2s ease;
+  }
+  @media (max-width: 400px) {
+    .seg-btn { letter-spacing: 0.06em; padding: 0.65rem 0.5rem; }
   }
   .seg-btn:hover {
     color: var(--color-snow);
@@ -434,6 +487,23 @@ h3 {
   font-weight: 700;
   letter-spacing: -0.045em;
   word-spacing: -0.08em;
+}
+
+/* Phones: every text field at least 16px so iOS never auto-zooms on focus (wins over smaller text utilities) */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* Touch screens: small chip-style buttons (headline suggestions, filters) get a finger-sized tap area */
+@media (pointer: coarse) {
+  button.chip {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+  }
 }
 
 /* ── Motion ──────────────────────────────────────────────────── */

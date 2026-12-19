@@ -46,13 +46,13 @@ const webPage = JSON.stringify({
         </p>
 
         <!-- Progress: 1 sign in → 2 profile → 3 live -->
-        <ol id="steps" class="flex items-center gap-2 sm:gap-3 mt-7 font-mono text-[0.7rem] sm:text-[0.74rem]">
+        <ol id="steps" class="flex items-center gap-1.5 sm:gap-3 mt-7 font-mono text-[0.7rem] sm:text-[0.74rem]">
           {['Sign in', 'Your profile', "You're live"].map((label, i) => (
             <>
-              {i > 0 && <li aria-hidden="true" class="step-bar h-px w-6 sm:w-10"></li>}
-              <li class="step flex items-center gap-2 rounded-full border px-3 py-1.5" data-step={i + 1}>
+              {i > 0 && <li aria-hidden="true" class="step-bar h-px flex-1 max-w-10 min-w-2 sm:flex-none sm:w-10"></li>}
+              <li class="step flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full border px-2.5 sm:px-3 py-1.5" data-step={i + 1}>
                 <span class="step-dot w-5 h-5 rounded-full flex items-center justify-center text-[0.65rem] font-bold">{i + 1}</span>
-                {label}
+                <span class="step-label">{label}</span>
               </li>
             </>
           ))}
@@ -66,7 +66,7 @@ const webPage = JSON.stringify({
 
       <!-- Auth wall -->
       <div id="auth-wall" class="hidden">
-      <div class="grid lg:grid-cols-[1fr_1fr] gap-6 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-6 items-start">
         <div class="card p-6 sm:p-8">
           <p class="font-semibold text-[1.25rem]">Join in one click 🚀</p>
           <p class="text-fog text-[0.9rem] mt-1 mb-5">We'll bring your name and photo — you can change anything later.</p>
@@ -146,14 +146,14 @@ const webPage = JSON.stringify({
 
       <!-- Form (hidden until authenticated) -->
       <div id="form-wrap" class="hidden">
-      <div class="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-8 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 items-start">
         <form id="submit-form" class="space-y-5" novalidate>
 
           <!-- Signed in, but no profile is linked to this account (shown by the script) -->
           <div id="no-profile-note" class="hidden rounded border border-violet/30 bg-violet/10 p-4 sm:p-5 text-[0.92rem] leading-relaxed">
             <p class="font-semibold text-snow">👋 Welcome — you're in! Let's get your profile live.</p>
             <p class="text-fog text-[0.82rem] mt-1">
-              Signed in as <span id="no-profile-email"></span>. Made a profile before with another sign-in? Sign out and use that one.
+              Signed in as <span id="no-profile-email" class="break-all"></span>. Made a profile before with another sign-in? Sign out and use that one.
             </p>
           </div>
 
@@ -187,15 +187,16 @@ const webPage = JSON.stringify({
               </div>
 
               <div id="img-pane-url" class="hidden">
-                <input type="url" id="image-url" placeholder="https://avatars.githubusercontent.com/u/…" class="field font-mono !text-[0.9rem]" aria-label="Avatar URL" />
+                <input type="url" autocapitalize="off" autocorrect="off" spellcheck="false" id="image-url" placeholder="https://avatars.githubusercontent.com/u/…" class="field font-mono !text-[0.9rem]" aria-label="Avatar URL" />
                 <p id="image-url-hint" class="field-hint mt-2">Tip: your GitHub avatar works great.</p>
               </div>
             </div>
           </ProfileFields>
 
-          <div class="flex flex-wrap items-center gap-4 pt-2">
-            <button type="submit" id="submit-btn" class="btn-primary !px-7 !py-4 !text-[1rem]">Publish my profile →</button>
-            <p id="publish-status" class="text-[0.9rem] text-fog" role="status"></p>
+          <!-- Publish bar: stays on screen at the bottom on phones, normal row on larger screens -->
+          <div class="sticky bottom-0 z-20 -mx-4 px-4 py-3 border-t border-line bg-void/95 backdrop-blur sm:static sm:mx-0 sm:px-0 sm:py-0 sm:border-0 sm:bg-transparent sm:backdrop-blur-none flex flex-wrap items-center gap-x-4 gap-y-2 sm:pt-2">
+            <button type="submit" id="submit-btn" class="btn-primary w-full sm:w-auto !px-7 !py-3.5 sm:!py-4 !text-[1rem]">Publish my profile →</button>
+            <p id="publish-status" class="text-[0.9rem] text-fog empty:hidden" role="status"></p>
           </div>
         </form>
 
@@ -683,6 +684,10 @@ const webPage = JSON.stringify({
   .step[data-state="done"] { color: var(--color-acid); border-color: rgba(192, 22, 28, 0.35); }
   .step[data-state="done"] .step-dot { background: rgba(192, 22, 28, 0.08); }
   .step-bar { background: var(--color-line); transition: background 0.25s ease; }
+  /* Very small phones: only the current step keeps its label, the others show just their number */
+  @media (max-width: 359px) {
+    .step:not([data-state="active"]) .step-label { display: none; }
+  }
   .step-bar[data-state="done"] { background: var(--color-acid); }
 
   .check-item { color: var(--color-fog); transition: color 0.2s ease; }
