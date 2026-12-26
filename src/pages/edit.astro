@@ -108,8 +108,23 @@ import ProfileFields from '../components/ProfileFields.astro';
         <a id="cancel-link" href="/" class="shrink-0 text-fog hover:text-snow transition-colors text-[0.9rem] px-1 py-2">Cancel</a>
       </div>
 
+      <!-- Email preferences (only when editing your own profile — it's about your account) -->
+      <div id="email-pref-box" class="hidden rounded border border-line p-5 sm:p-6 !mt-12">
+        <p class="field-label mb-3">Email preferences</p>
+        <label for="email-pref" class="flex items-start justify-between gap-4 cursor-pointer">
+          <span>
+            <span class="block font-medium text-snow">Community emails</span>
+            <span class="block text-fog text-[0.88rem] leading-relaxed mt-0.5">
+              Occasional news about new jobs, fresh builders and what's happening in the vibecoders community.
+            </span>
+          </span>
+          <input type="checkbox" id="email-pref" class="toggle mt-1" />
+        </label>
+        <p id="email-pref-status" class="text-[0.82rem] text-fog mt-3 empty:hidden" role="status"></p>
+      </div>
+
       <!-- Danger zone -->
-      <div class="rounded border border-pink/25 p-5 sm:p-6 !mt-12">
+      <div class="rounded border border-pink/25 p-5 sm:p-6 !mt-5">
         <p class="font-mono text-[0.7rem] tracking-[0.14em] uppercase text-pink mb-1">Danger zone</p>
         <p class="text-fog text-[0.9rem] mb-4">Deleting removes the profile from the board for good.</p>
         <button type="button" id="delete-btn" class="btn-danger">Delete profile</button>
@@ -133,6 +148,7 @@ import ProfileFields from '../components/ProfileFields.astro';
     profileFieldError, flagField, fetchOwnProfile, initHeadlineSuggestions,
   } from '../lib/profileForm';
   import { SOCIAL_PROVIDERS, isSocialProvider, importedProfile, connectToImport, clearImportParam } from '../lib/socialAuth';
+  import { isOptedIn, optInMetadata } from '../lib/emailPrefs';
 
   const SUPABASE_URL      = import.meta.env.PUBLIC_SUPABASE_URL;
   const SUPABASE_ANON_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
@@ -204,6 +220,7 @@ import ProfileFields from '../components/ProfileFields.astro';
 
     document.getElementById('edit-eyebrow')!.textContent =
       rows[0].user_id === user.id ? 'Your profile' : 'Admin';
+    if (rows[0].user_id === user.id) initEmailPref(user);
 
     const projects = await fetchProjects(rows[0].id, SUPABASE_URL, SUPABASE_ANON_KEY);
     initProjectEditor(projects);
@@ -293,6 +310,37 @@ import ProfileFields from '../components/ProfileFields.astro';
 
   // ── Import name + photo from LinkedIn / Google ────────────
   let importedAvatarUrl: string | null = null;
+
+  // ── Community email preferences (stored on the account; see lib/emailPrefs.ts) ──
+  const emailPrefBox    = document.getElementById('email-pref-box')!;
+  const emailPref       = document.getElementById('email-pref') as HTMLInputElement;
+  const emailPrefStatus = document.getElementById('email-pref-status')!;
+
+  function initEmailPref(user: User) {
+    emailPref.checked = isOptedIn(user);
+    emailPrefBox.classList.remove('hidden');
+  }
+
+  emailPref.addEventListener('change', async () => {
+    const on = emailPref.checked;
+    emailPref.disabled = true;
+    emailPrefStatus.textContent = 'Saving…';
+    const { error } = await supabase.auth.updateUser({ data: optInMetadata(on, 'settings') });
+    emailPref.disabled = false;
+    if (error) {
+      emailPref.checked = !on;
+      emailPrefStatus.textContent = "Couldn't save that — please try again.";
+    } else {
+      emailPrefStatus.textContent = on
+        ? "✓ You're subscribed. Thanks for staying in touch!"
+        : "✓ Unsubscribed — you won't get community emails. You can turn them back on anytime.";
+    }
+  });
+
+  // A sign-up tick can be saved (by the Header) just after this page loaded — keep the switch in sync
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'USER_UPDATED' && session?.user && !emailPref.disabled) emailPref.checked = isOptedIn(session.user);
+  });
 
   let signedInUser: User | null = null;   // set in init(); identities are fresh after a redirect back from linking
 

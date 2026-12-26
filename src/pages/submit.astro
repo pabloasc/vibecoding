@@ -111,6 +111,16 @@ const webPage = JSON.stringify({
             <input type="password" id="login-password" required placeholder="Password" autocomplete="current-password" class="field" aria-label="Password" />
             <button type="submit" id="login-btn" class="btn-primary w-full !mt-5">Sign in →</button>
           </form>
+
+          <!-- Email consent — optional and unticked (explicit opt-in); applies to LinkedIn, Google and email -->
+          <label for="email-opt-in" class="flex items-start gap-3 mt-6 pt-5 border-t border-line cursor-pointer">
+            <input type="checkbox" id="email-opt-in" class="consent-box mt-0.5 shrink-0" />
+            <span class="text-[0.85rem] leading-relaxed text-fog">
+              <span class="text-snow font-medium">Yes, send me community emails</span> — occasional news about
+              new jobs, fresh builders and what's happening in the vibecoders community. No spam, and you can
+              unsubscribe anytime.
+            </span>
+          </label>
         </div>
 
         <ul class="space-y-3 lg:pt-2">
@@ -249,6 +259,7 @@ const webPage = JSON.stringify({
     saveDraft, restoreDraft, clearDraft, initHeadlineSuggestions,
   } from '../lib/profileForm';
   import { SOCIAL_PROVIDERS, isSocialProvider, importedProfile, connectToImport, clearImportParam, returnUrl } from '../lib/socialAuth';
+  import { optInMetadata, setPendingOptIn } from '../lib/emailPrefs';
 
   const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL;
   const SUPABASE_ANON_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
@@ -301,6 +312,8 @@ const webPage = JSON.stringify({
     currentToken = session?.access_token ?? SUPABASE_ANON_KEY;
     signedInUser = session?.user ?? null;
     if (!session) { showAuthWall(); return; }
+    // Saving account data (e.g. the email-consent tick) or refreshing the token isn't a new sign-in
+    if (_event === 'USER_UPDATED' || _event === 'TOKEN_REFRESHED') return;
 
     // Came here only to sign in (e.g. from "Post a job") — send them back
     const next = new URLSearchParams(window.location.search).get('next');
@@ -383,6 +396,10 @@ const webPage = JSON.stringify({
     // On success, onAuthStateChange fires and calls showForm()
   });
 
+  // ── Community email consent ───────────────────────────────
+  const optInBox = document.getElementById('email-opt-in') as HTMLInputElement;
+  optInBox.addEventListener('change', () => setPendingOptIn(optInBox.checked));
+
   // ── Sign up ───────────────────────────────────────────────
   const signupBtn = document.getElementById('signup-btn') as HTMLButtonElement;
 
@@ -410,7 +427,13 @@ const webPage = JSON.stringify({
     authErrorEl.classList.add('hidden');
 
     // The confirmation link brings them back to this page (not the homepage) to finish their profile
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: returnUrl() } });
+    const { data, error } = await supabase.auth.signUp({
+      email, password,
+      options: {
+        emailRedirectTo: returnUrl(),
+        ...(optInBox.checked && { data: optInMetadata(true, 'signup') }),
+      },
+    });
 
     signupBtn.disabled = false;
     signupBtn.textContent = 'Create account →';
