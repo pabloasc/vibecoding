@@ -1,4 +1,7 @@
 import type { APIRoute } from 'astro';
+
+// Rendered on request (cached at the edge) so new builders and jobs show up without a redeploy
+export const prerender = false;
 import { profileSlug } from '../lib/slug';
 import { fetchActiveJobs, jobPostUrl, jobType, formatSalary } from '../lib/jobPost';
 import { type Profile, lookingForText, profileName, profileHeadline } from '../lib/profile';
@@ -23,7 +26,7 @@ export const GET: APIRoute = async () => {
     '# vibecoding.work',
     '',
     '> AI developer and vibe coding jobs, plus a community of AI developers and vibecoders helping each other get hired.',
-    '> Members share their projects, connect, endorse each other and find developer jobs, freelance work and internships.',
+    '> Members share their projects, connect, endorse each other and find developer jobs and freelance work.',
     '',
     `URL: https://vibecoding.work/`,
     `Builders: ${profiles.length}`,

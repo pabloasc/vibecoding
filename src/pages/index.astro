@@ -61,8 +61,8 @@ const FAQ = [
     a: "Create a free profile, add the projects you've shipped and apply to open jobs on the jobs board. Members upvote and endorse each other's work, so your profile shows real proof — not just a CV.",
   },
   {
-    q: 'Do I need years of experience?',
-    a: "No. Teams here hire based on what you've built. You'll find full-time AI developer jobs, freelance vibe coding work, short paid projects and internships.",
+    q: 'Who is vibecoding.work for?',
+    a: "Everyone who builds with AI — creators, vibecoders and AI engineers at any stage. Teams here hire based on what you've built, and you'll find full-time AI developer jobs, freelance vibe coding work and paid projects.",
   },
   {
     q: 'Is vibecoding.work free?',
@@ -70,7 +70,7 @@ const FAQ = [
   },
   {
     q: 'How do companies hire AI developers here?',
-    a: 'Post a job, freelance project or internship for free. Every applicant comes with real projects, upvotes from other builders and endorsements from the community.',
+    a: 'Post a job or freelance project for free. Every applicant comes with real projects, upvotes from other builders and endorsements from the community.',
   },
 ];
 const schemaFaq = {
@@ -96,7 +96,7 @@ const TOOLS = ['Claude Code', 'Cursor', 'Codex', 'Antigravity', 'Lovable', 'v0',
 
 <Layout
   title="AI Developer & Vibe Coding Jobs + Community | vibecoding.work"
-  description="Find AI developer and vibe coding jobs, freelance work and internships. Join a free community of AI developers and vibecoders who help each other get hired."
+  description="Find AI developer and vibe coding jobs and freelance work. Join a free community of AI developers and vibecoders who help each other get hired."
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaItemList)} />
@@ -113,7 +113,9 @@ const TOOLS = ['Claude Code', 'Cursor', 'Codex', 'Antigravity', 'Lovable', 'v0',
       <div class="max-w-6xl mx-auto px-5 sm:px-6 md:px-8 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-6 sm:gap-10 lg:gap-16 items-center fade-in">
 
         <picture class="lg:order-2 flex justify-center">
-          <source srcset="/images/hero-illustration.webp" type="image/webp" />
+          <source type="image/webp"
+            srcset="/images/hero-illustration-480.webp 480w, /images/hero-illustration-800.webp 800w, /images/hero-illustration.webp 1080w"
+            sizes="(min-width: 1024px) 540px, (min-width: 640px) 480px, 240px" />
           <img
             src="/images/hero-illustration.jpg"
             alt="Two developers in hoodies building something together at a computer"
@@ -125,11 +127,12 @@ const TOOLS = ['Claude Code', 'Cursor', 'Codex', 'Antigravity', 'Lovable', 'v0',
 
         <div class="lg:order-1 flex flex-col items-center text-center lg:items-start lg:text-left">
           <h1 class="hand-title text-[clamp(2.6rem,8vw,4.6rem)] lg:text-[clamp(3rem,5.4vw,4.3rem)] leading-[1.02]">
+            <span class="sr-only">vibecoding.work — AI developer &amp; vibe coding jobs and community. </span>
             <span class="sm:whitespace-nowrap">Code with vibes,</span><br /><span class="sm:whitespace-nowrap">get hired for real.</span>
           </h1>
 
           <p class="text-[1.08rem] sm:text-[1.2rem] leading-relaxed text-snow/85 mt-6 max-w-[32rem]">
-            Where AI developers and vibecoders share what they've built, find jobs and lift each other up.
+            Where AI developers, vibecoders and creators share what they've built, find AI and vibe coding jobs and lift each other up.
           </p>
 
           <p class="text-[0.98rem] sm:text-[1.05rem] leading-relaxed text-fog mt-4 max-w-[32rem]">
@@ -164,7 +167,7 @@ const TOOLS = ['Claude Code', 'Cursor', 'Codex', 'Antigravity', 'Lovable', 'v0',
         <div>
           <span class="eyebrow">the community</span>
           <h2 class="font-bold tracking-[-0.03em] text-[clamp(1.9rem,4vw,2.8rem)] leading-tight mt-2">
-            Talent that ships. <span class="text-fog">Ready for a first shot.</span>
+            Talent that ships. <span class="text-fog">Ready for what's next.</span>
           </h2>
           <p class="text-fog mt-2 flex items-center gap-3 flex-wrap">
             <span id="profile-count">{ssrTotal > 0 ? `${ssrTotal} builder${ssrTotal !== 1 ? 's' : ''}` : 'Builders'}</span>
@@ -274,7 +277,7 @@ const TOOLS = ['Claude Code', 'Cursor', 'Codex', 'Antigravity', 'Lovable', 'v0',
         <div class="card p-8 sm:p-10 text-center">
           <p class="text-[2.2rem]">💼</p>
           <p class="font-semibold text-[1.3rem] mt-2">Hiring an AI developer or need a small project built?</p>
-          <p class="text-fog mt-2 mb-6 max-w-md mx-auto">Post a job or a paid assignment for free and give someone their first real job.</p>
+          <p class="text-fog mt-2 mb-6 max-w-md mx-auto">Post a job or a paid assignment for free and meet builders who ship.</p>
           <a href="/post-job" class="btn-primary">Post the first job →</a>
         </div>
       )}
@@ -284,7 +287,7 @@ const TOOLS = ['Claude Code', 'Cursor', 'Codex', 'Antigravity', 'Lovable', 'v0',
     <section id="how" class="scroll-mt-20 max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-28">
       <span class="eyebrow">how it works</span>
       <h2 class="font-bold tracking-[-0.03em] text-[clamp(1.9rem,4vw,2.8rem)] leading-tight mt-2 max-w-2xl">
-        No 5-years-of-experience gatekeeping. <span class="gradient-text">Just show your work.</span>
+        No CVs, no gatekeeping. <span class="gradient-text">Just show your work.</span>
       </h2>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10">
@@ -315,11 +318,11 @@ const TOOLS = ['Claude Code', 'Cursor', 'Codex', 'Antigravity', 'Lovable', 'v0',
           <div>
             <span class="eyebrow">be part of something</span>
             <h2 class="font-bold tracking-[-0.03em] text-[clamp(1.9rem,4vw,2.6rem)] leading-tight mt-2">
-              Nobody gets their first job alone.
+              Nobody builds a career alone.
             </h2>
             <p class="text-fog text-[1.02rem] leading-relaxed mt-4 max-w-lg">
               vibecoding.work is a community built on generosity. Help someone today, and someone will help you tomorrow —
-              <em class="text-snow not-italic font-medium">that's how first jobs actually happen.</em>
+              <em class="text-snow not-italic font-medium">that's how great opportunities actually happen.</em>
               No recruiters, no fees, just people looking out for each other.
             </p>
             <div class="flex flex-wrap gap-3 mt-8">

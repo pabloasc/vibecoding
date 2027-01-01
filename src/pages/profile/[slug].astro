@@ -9,11 +9,13 @@ import EndorsementList from '../../components/EndorsementList.astro';
 import { profileSlug } from '../../lib/slug';
 import { type Profile, type Project, type Endorsement, PROJECTS_SELECT, ENDORSEMENTS_SELECT, connectLabel, lookingFor, lookingForText, profileName, profileHeadline, initials, formatDate } from '../../lib/profile';
 import { createClient } from '@supabase/supabase-js';
+import { SITE, snippet, isWebUrl, breadcrumbSchema } from '../../lib/seo';
 
 // Extract the 8-char ID prefix appended to every slug
 const { slug } = Astro.params;
 const idMatch = slug?.match(/([0-9a-f]{8})$/i);
-if (!idMatch) return Astro.redirect('/');
+// Unknown or deleted profiles answer 404 (not a redirect to home, which Google treats as a soft 404)
+if (!idMatch) return new Response(null, { status: 404 });
 const idPrefix = idMatch[1].toLowerCase();
 
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
@@ -32,7 +34,7 @@ try {
   profile = (data as Profile) ?? null;
 } catch { /* fall through */ }
 
-if (!profile) return Astro.redirect('/');
+if (!profile) return new Response(null, { status: 404 });
 
 // 301-redirect non-canonical slugs (e.g. headline changed since the link was shared)
 const canonicalSlug = profileSlug(profile);
@@ -64,7 +66,7 @@ try {
   if (!error && data) endorsements = (data as unknown as Endorsement[]).filter(e => e.mentor);
 } catch { /* no endorsements */ }
 
-const canonicalUrl = `https://vibecoding.work/profile/${canonicalSlug}/`;
+const canonicalUrl = `${SITE}/profile/${canonicalSlug}/`;
 const name = profileName(profile);
 const headline = profileHeadline(profile);
 const want = lookingFor(profile.employment_type);
@@ -82,22 +84,36 @@ const schemaProfilePage = {
     name,
     description: profile.description,
     ...(headline ? { jobTitle: headline } : {}),
-    url: profile.link,
-    sameAs: [profile.link],
+    url: canonicalUrl,
+    ...(isWebUrl(profile.link) ? { sameAs: [profile.link] } : {}),
     ...(profile.image_url ? { image: profile.image_url } : {}),
     ...(locations.length > 0 ? { homeLocation: { '@type': 'Place', name: locations.join(', ') } } : {}),
+    ...(projects.some(pr => isWebUrl(pr.link))
+      ? { subjectOf: projects.filter(pr => isWebUrl(pr.link)).map(pr => ({ '@type': 'CreativeWork', name: pr.title, url: pr.link })) }
+      : {}),
+    ...(endorsements.length > 0
+      ? { interactionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/EndorseAction', userInteractionCount: endorsements.length } }
+      : {}),
   },
 };
+const schemaBreadcrumb = breadcrumbSchema([
+  { name: 'Home', url: `${SITE}/` },
+  { name, url: canonicalUrl },
+]);
+const pageTitle = `${name} — ${headline || 'AI Developer & Vibecoder'} | vibecoding.work`;
+const pageDescription = snippet(`${name}${headline ? `, ${headline}` : ''}. ${profile.description}`);
 ---
 
 <Layout
-  title={headline ? `${name} — ${headline} · vibecoding.work` : `${name} · vibecoding.work`}
-  description={profile.description.substring(0, 160)}
+  title={pageTitle}
+  description={pageDescription}
+  canonical={canonicalUrl}
   ogImage={profile.image_url ?? '/og.png'}
   type="profile"
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(schemaProfilePage)} />
+    <script type="application/ld+json" set:html={JSON.stringify(schemaBreadcrumb)} />
   </Fragment>
 
   <Header />

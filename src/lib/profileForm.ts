@@ -256,7 +256,7 @@ export function initAboutTemplate() {
       '',
       'Recently I shipped [a project you are proud of] — [what it does and who uses it].',
       '',
-      "I'm looking for [a first job / freelance work / an internship] where I can [what you want to learn or do next].",
+      "I'm looking for [a full-time role / freelance work / a project] where I can [what you want to build next].",
     ].join('\n');
     about.focus();
     about.setSelectionRange(about.value.indexOf('['), about.value.indexOf(']') + 1);   // select the first blank to fill in

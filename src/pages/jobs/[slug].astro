@@ -6,10 +6,12 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { type JobPost, jobType, jobPostSlug, jobPostUrl, jobPostingSchema, formatSalary, isExpired } from '../../lib/jobPost';
 import { formatDate } from '../../lib/profile';
+import { snippet, breadcrumbSchema, SITE } from '../../lib/seo';
 
 const { slug } = Astro.params;
 const idMatch = slug?.match(/([0-9a-f]{8})$/i);
-if (!idMatch) return Astro.redirect('/jobs/');
+// Unknown or deleted posts answer 404 (a redirect to /jobs/ would be a soft 404 for Google)
+if (!idMatch) return new Response(null, { status: 404 });
 const idPrefix = idMatch[1].toLowerCase();
 
 const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL;
@@ -24,7 +26,7 @@ try {
   if (res.ok) job = (await res.json())[0] ?? null;
 } catch { /* fall through */ }
 
-if (!job) return Astro.redirect('/jobs/');
+if (!job) return new Response(null, { status: 404 });
 
 // 301 to the canonical slug if the title or company changed
 const canonicalSlug = jobPostSlug(job);
@@ -37,22 +39,19 @@ const locations = (job.locations ?? []).filter(Boolean);
 const applyHref = job.link;
 const applyIsEmail = applyHref.startsWith('mailto:');
 
-const schemaBreadcrumb = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vibecoding.work/' },
-    { '@type': 'ListItem', position: 2, name: 'Jobs', item: 'https://vibecoding.work/jobs/' },
-    { '@type': 'ListItem', position: 3, name: job.title, item: jobPostUrl(job) },
-  ],
-};
+const schemaBreadcrumb = breadcrumbSchema([
+  { name: 'Home', url: `${SITE}/` },
+  { name: 'Jobs', url: `${SITE}/jobs/` },
+  { name: job.title, url: jobPostUrl(job) },
+]);
 
-const metaDescription = `${job.name} is hiring: ${job.title}${job.is_remote ? ' (remote)' : locations.length ? ` in ${locations.join(', ')}` : ''}${salary ? ` · ${salary}` : ''}. ${job.description}`.slice(0, 158);
+const metaDescription = snippet(`${job.name} is hiring: ${job.title}${job.is_remote ? ' (remote)' : locations.length ? ` in ${locations.join(', ')}` : ''}${salary ? ` · ${salary}` : ''}. ${job.description}`);
 ---
 
 <Layout
   title={`${job.title} at ${job.name}${job.is_remote ? ' (Remote)' : ''} | vibecoding.work`}
   description={metaDescription}
+  canonical={jobPostUrl(job)}
   ogImage={job.image_url ?? '/og.png'}
   type="article"
   noindex={expired}

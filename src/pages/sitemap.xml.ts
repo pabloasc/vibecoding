@@ -1,4 +1,7 @@
 import type { APIRoute } from 'astro';
+
+// Rendered on request (cached at the edge) so new builders and jobs are discoverable without a redeploy
+export const prerender = false;
 import { profileSlug } from '../lib/slug';
 import { JOB_TYPES, fetchActiveJobs, jobPostUrl } from '../lib/jobPost';
 
@@ -31,8 +34,11 @@ export const GET: APIRoute = async () => {
 
   const jobUrls = [
     entry('https://vibecoding.work/jobs/', jobsLastmod, 'daily', '0.9'),
-    ...Object.keys(JOB_TYPES).map(t => entry(`https://vibecoding.work/jobs/?type=${t}`, jobsLastmod, 'daily', '0.7')),
+    // Only categories that have open posts (empty ones are noindex)
+    ...Object.keys(JOB_TYPES).filter(t => jobs.some(j => (j.employment_type ?? 'FULL_TIME') === t))
+      .map(t => entry(`https://vibecoding.work/jobs/?type=${t}`, jobs.find(j => (j.employment_type ?? 'FULL_TIME') === t)!.created_at.split('T')[0], 'daily', '0.7')),
     entry('https://vibecoding.work/post-job', today, 'monthly', '0.6'),
+    entry('https://vibecoding.work/submit', today, 'monthly', '0.6'),
     ...jobs.map(j => entry(jobPostUrl(j), j.created_at.split('T')[0], 'weekly', '0.9')),
   ].join('\n');
 
@@ -51,7 +57,7 @@ export const GET: APIRoute = async () => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://vibecoding.work/</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${profiles[0]?.created_at.split('T')[0] ?? today}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>

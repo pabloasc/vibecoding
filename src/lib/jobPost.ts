@@ -107,15 +107,12 @@ export function jobPostingSchema(j: JobPost) {
     },
     directApply: false,
     occupationalCategory: '15-1252.00 Software Developers',
-    experienceRequirements: {
-      '@type': 'OccupationalExperienceRequirements',
-      monthsOfExperience: 0,
-    },
     ...(j.is_remote === true
       ? {
           jobLocationType: 'TELECOMMUTE',
-          ...(locations.length > 0
-            ? { applicantLocationRequirements: locations.map(name => ({ '@type': 'Country', name })) }
+          // Only real countries belong here — "Worldwide" means no restriction, so it's left out
+          ...(locations.some(l => l !== 'Worldwide')
+            ? { applicantLocationRequirements: locations.filter(l => l !== 'Worldwide').map(name => ({ '@type': 'Country', name })) }
             : {}),
         }
       : locations.length > 0

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
+import { SITE } from '../lib/seo';
 
 export interface Props {
   title?: string;
@@ -11,29 +12,35 @@ export interface Props {
   noindex?: boolean;
   /** 'website' | 'article' */
   type?: string;
-  /** Canonical path incl. query when it matters (e.g. "/jobs/?type=INTERN"). Defaults to the current path. */
+  /** Canonical path incl. query when it matters (e.g. "/jobs/?type=FULL_TIME"). Defaults to the current path without a trailing slash. */
   canonical?: string;
 }
 
 const {
   title = 'AI Developer & Vibe Coding Jobs + Community | vibecoding.work',
-  description = 'Find AI developer and vibe coding jobs, freelance work and internships. Join a free community of AI developers and vibecoders who help each other get hired.',
+  description = 'Find AI developer and vibe coding jobs and freelance work. Join a free community of AI developers and vibecoders who help each other get hired.',
   ogImage = '/og.png',
   noindex = false,
   type = 'website',
   canonical: canonicalPath,
 } = Astro.props;
 
-const siteURL    = Astro.site ?? new URL('https://vibecoding.work');
-const canonical  = new URL(canonicalPath ?? Astro.url.pathname, siteURL).href;
+const siteURL    = Astro.site ?? new URL(SITE);
+// /post-job and /post-job/ both resolve — always point search engines at one of them
+const defaultPath = Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/+$/, '');
+const canonical  = new URL(canonicalPath ?? defaultPath, siteURL).href;
 const ogImageAbs = new URL(ogImage, siteURL).href;
 
 // ── Structured data: WebSite + SearchAction ──────────────────
 const schemaWebsite = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': `${siteURL.href}#website`,
   name: 'vibecoding.work',
+  alternateName: ['vibecoding', 'Vibe Coding Work'],
   url: siteURL.href,
+  inLanguage: 'en',
+  publisher: { '@id': `${siteURL.href}#organization` },
   description: 'AI developer and vibe coding jobs, plus a community of AI developers and vibecoders helping each other get hired.',
 };
 
@@ -41,13 +48,11 @@ const schemaWebsite = {
 const schemaOrg = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': `${siteURL.href}#organization`,
   name: 'vibecoding.work',
   url: siteURL.href,
-  logo: new URL('/images/logo.png', siteURL).href,
+  logo: { '@type': 'ImageObject', url: new URL('/images/logo.png', siteURL).href },
   description: 'A community of AI developers and vibecoders helping each other get hired.',
-  sameAs: [
-    'https://vibecoding.work',
-  ],
 };
 ---
 
@@ -63,7 +68,7 @@ const schemaOrg = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex
-      ? <meta name="robots" content="noindex, nofollow" />
+      ? <meta name="robots" content="noindex, follow" />
       : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     }
 
@@ -76,7 +81,7 @@ const schemaOrg = {
     {ogImage === '/og.png' && <meta property="og:image:width"  content="1200" />}
     {ogImage === '/og.png' && <meta property="og:image:height" content="630" />}
     {ogImage === '/og.png' && <meta property="og:image:type"   content="image/png" />}
-    <meta property="og:image:alt"   content="vibecoding.work — AI developer and vibe coding jobs, and a community of AI developers and vibecoders" />
+    <meta property="og:image:alt"   content={ogImage === '/og.png' ? 'vibecoding.work — AI developer and vibe coding jobs, and a community of AI developers and vibecoders' : title} />
     <meta property="og:site_name"   content="vibecoding.work" />
     <meta property="og:locale"      content="en_US" />
 
@@ -85,6 +90,7 @@ const schemaOrg = {
     <meta name="twitter:title"       content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image"       content={ogImageAbs} />
+    <meta name="twitter:image:alt"   content={ogImage === '/og.png' ? 'vibecoding.work — AI developer and vibe coding jobs' : title} />
 
     <!-- ── Icons ─────────────────────────────────────────────── -->
     <link rel="icon"             type="image/svg+xml" href="/favicon.svg" />

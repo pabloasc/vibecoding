@@ -37,7 +37,7 @@ const webPage = JSON.stringify({
 
       <!-- Page header -->
       <div class="max-w-2xl mb-10 fade-in">
-        <span class="eyebrow">join the launchpad</span>
+        <span class="eyebrow">join the community</span>
         <h1 class="font-bold tracking-[-0.035em] leading-[1] text-[clamp(2.4rem,6vw,3.8rem)] mt-3">
           Drop your <span class="gradient-text">profile.</span>
         </h1>
@@ -126,8 +126,8 @@ const webPage = JSON.stringify({
         <ul class="space-y-3 lg:pt-2">
           {[
             { icon: '👀', t: 'Get seen by people who hire', d: 'Founders and small teams browse new AI developers and vibecoders every week.' },
-            { icon: '🤝', t: 'Grow your network',                   d: 'Connect with AI developers and vibecoders on the same path, share tips and job leads, and vouch for each other.' },
-            { icon: '⚡', t: 'Land your first paid assignment',     d: 'Freelance projects, internships and first roles — no 5-years-required.' },
+            { icon: '🤝', t: 'Grow your network',                   d: 'Connect with creators, vibecoders and AI engineers, share tips and job leads, and vouch for each other.' },
+            { icon: '⚡', t: 'Find your next paid project',         d: 'Full-time roles, freelance projects and paid assignments — hired on what you ship.' },
           ].map(x => (
             <li class="flex gap-4 rounded border border-line bg-surface/60 p-5">
               <span class="text-[1.5rem] leading-none">{x.icon}</span>
@@ -146,7 +146,7 @@ const webPage = JSON.stringify({
         <div class="orb w-[300px] h-[300px] bg-acid -top-40 left-1/2 -translate-x-1/2 !opacity-25"></div>
         <p class="relative text-[3rem]">🚀</p>
         <p class="relative font-bold text-[2rem] tracking-tight mt-2">You're live!</p>
-        <p class="relative text-fog mt-2 max-w-sm mx-auto">Your profile is on the board. Share it around — the more eyes, the faster that first job shows up.</p>
+        <p class="relative text-fog mt-2 max-w-sm mx-auto">Your profile is on the board. Share it around — the more eyes, the sooner the right opportunity shows up.</p>
         <p id="success-warning" class="hidden relative banner-error mt-5 max-w-md mx-auto"></p>
         <div class="relative flex flex-wrap justify-center gap-3 mt-8">
           <a id="success-profile-link" href="/" class="btn-primary">See your profile →</a>
@@ -233,7 +233,7 @@ const webPage = JSON.stringify({
             <ul class="space-y-1.5">
               <li>· link to something you actually shipped</li>
               <li>· name the tools you build with</li>
-              <li>· say what you want to learn next</li>
+              <li>· say what you want to build next</li>
             </ul>
           </div>
         </aside>
@@ -585,7 +585,7 @@ const webPage = JSON.stringify({
       user_id: null,
       name: v.name || 'Your name',
       title: v.title || 'What you build',
-      description: v.description || "What you've shipped, the tools you vibe with, and what you want to learn next.",
+      description: v.description || "What you've shipped, the tools you vibe with, and what you want to build next.",
       link: v.link || '#',
       image_url: imageSource === 'file' ? fileDataUrl : (imageUrlInput.value.trim() || null),
       created_at: new Date().toISOString(),
